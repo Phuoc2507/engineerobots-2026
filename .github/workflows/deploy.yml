@@ -1,0 +1,48 @@
+name: Deploy
+
+# Đẩy lên main là tự deploy lên robot.geo3d.io.vn (VPS chung với geo3d).
+# Muốn deploy lại bằng tay: tab Actions → Deploy → Run workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Mỗi lúc chỉ một lượt; đẩy dồn nhiều commit thì chỉ giữ lượt mới nhất đang chờ.
+concurrency:
+  group: deploy-robot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Chặn giờ cao điểm của geo3d (18:00–23:00 giờ Việt Nam)
+        id: gio
+        run: |
+          echo "Giờ Việt Nam: $(TZ=Asia/Ho_Chi_Minh date '+%H:%M %d/%m/%Y')"
+          H=$((10#$(TZ=Asia/Ho_Chi_Minh date +%H)))
+          # Build Next.js tốn CPU/RAM của VPS mà geo3d đang dùng; bấm Run workflow thì vẫn chạy.
+          if [ "${{ github.event_name }}" = push ] && [ "$H" -ge 18 ] && [ "$H" -lt 23 ]; then
+            echo "::warning title=Chưa deploy::Đang giờ cao điểm 18:00–23:00 giờ VN. Sau 23:00 (hoặc nếu gấp) vào Actions → Deploy → Run workflow."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy lên VPS
+        if: steps.gio.outputs.ok == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Khoá này chỉ chạy được /usr/local/bin/robot-deploy (authorized_keys của user robotci quyết định).
+          # Build hỏng thì bước này đỏ, web cũ vẫn chạy.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            "robotci@$VPS_HOST"
+          rm -f ~/.ssh/deploy_key
