@@ -120,7 +120,7 @@ export default function DrawConsole({ drawId, teams }: { drawId: string; teams: 
           {!panel && <button onClick={() => setPanel(true)} aria-label="Hiện bảng điều khiển" className="text-navy/40 hover:text-navy"><PanelLeftOpen className="h-5 w-5" /></button>}
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-navy-600 md:text-xs">{SITE.name} · Bốc thăm</p>
-            <h1 className="truncate font-display text-4xl uppercase tracking-wide text-navy md:text-5xl">{draw.name}</h1>
+            <h1 className="truncate font-display text-4xl uppercase tracking-[0.08em] text-navy md:text-5xl">{draw.name}</h1>
           </div>
           <span className="rounded-full bg-navy/10 px-3 py-1 text-sm font-bold text-navy">{draw.results.length}/{draw.results.length + free.length} vị trí</span>
           <button onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Toàn màn hình" className="text-navy/40 hover:text-navy"><Maximize className="h-5 w-5" /></button>
@@ -132,12 +132,12 @@ export default function DrawConsole({ drawId, teams }: { drawId: string; teams: 
               {result ? (
                 <div className="animate-[pulse_1.2s_ease-in-out_2]">
                   <p className="text-lg font-bold uppercase text-navy/60">{result.team}</p>
-                  <p className="font-display text-5xl uppercase tracking-wide text-navy-600"><Sparkles className="mr-2 inline h-9 w-9 text-mech-gold" />Vị trí {result.slot}</p>
+                  <p className="font-display text-5xl uppercase tracking-[0.08em] text-navy-600"><Sparkles className="mr-2 inline h-9 w-9 text-mech-gold" />Vị trí {result.slot}</p>
                 </div>
               ) : draw.current ? (
                 <>
                   <p className="text-sm font-bold uppercase tracking-widest text-navy/50">Đội đang bốc thăm</p>
-                  <p className="font-display text-5xl uppercase tracking-wide text-navy">{draw.current.team_name}</p>
+                  <p className="font-display text-5xl uppercase tracking-[0.08em] text-navy">{draw.current.team_name}</p>
                 </>
               ) : (
                 <p className="pt-6 text-xl text-navy/50">{free.length ? "Chờ BTC mời đội lên bốc thăm…" : "Đã bốc thăm xong toàn bộ vị trí."}</p>
