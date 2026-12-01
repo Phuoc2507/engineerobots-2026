@@ -12,7 +12,7 @@ export default function DrawBracket({ draw, fresh, hide, onUndo, dark = false, s
     <div className="grid items-start gap-3" style={style}>
       {draw.groups.map((g) => (
         <section key={g} className={`overflow-hidden rounded-xl ${dark ? "bg-white/10 ring-1 ring-white/15" : "bg-white ring-1 ring-slate-200 shadow-sm"}`}>
-          <h3 className={`px-3 py-1.5 font-display text-lg uppercase tracking-wider ${dark ? "bg-mech-gold text-navy" : "bg-navy text-white"}`}>Bảng {g}</h3>
+          <h3 className={`px-3 py-1.5 font-display text-lg uppercase tracking-[0.08em] ${dark ? "bg-mech-gold text-navy" : "bg-navy text-white"}`}>Bảng {g}</h3>
           <ol>
             {Array.from({ length: draw.slots_per_group }, (_, i) => {
               const code = `${g}${i + 1}`;
