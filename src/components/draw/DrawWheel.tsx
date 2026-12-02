@@ -25,7 +25,7 @@ export default function DrawWheel({ slots, rotation, spinning, highlight }: { sl
       <svg
         viewBox="0 0 400 400" role="img" aria-label={`Vòng quay ${slots.length} vị trí còn trống`}
         className="relative h-full w-full"
-        style={{ transform: `rotate(${rotation}deg) translateZ(0)`, transition: spinning ? "transform 6s cubic-bezier(0.12, 0.6, 0.08, 1)" : "none", willChange: spinning ? "transform" : "auto" }}
+        style={{ transform: `rotate(${rotation}deg) translateZ(0)`, transition: spinning ? "transform 6s cubic-bezier(0.33, 1, 0.68, 1)" : "none", willChange: spinning ? "transform" : "auto" }}
       >
         <circle cx={R} cy={R} r={R} fill="#031D3A" />
         {slots.length === 0 && <text x={R} y={R} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="22" fontWeight="700">Hết vị trí</text>}
