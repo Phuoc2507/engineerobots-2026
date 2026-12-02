@@ -120,7 +120,7 @@ export default function DrawConsole({ drawId, teams }: { drawId: string; teams: 
           {!panel && <button onClick={() => setPanel(true)} aria-label="Hiện bảng điều khiển" className="text-navy/40 hover:text-navy"><PanelLeftOpen className="h-5 w-5" /></button>}
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-navy-600 md:text-xs">{SITE.name} · Bốc thăm</p>
-            <h1 className="mt-1 truncate pt-2 font-display text-4xl uppercase leading-[1.1] tracking-[0.15em] text-navy md:text-5xl">{draw.name}</h1>
+            <h1 className="mt-3 truncate pt-3 font-display text-4xl uppercase leading-[1.1] tracking-[0.15em] text-navy md:text-5xl">{draw.name}</h1>
           </div>
           <span className="rounded-full bg-navy/10 px-3 py-1 text-sm font-bold text-navy">{draw.results.length}/{draw.results.length + free.length} vị trí</span>
           <button onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Toàn màn hình" className="text-navy/40 hover:text-navy"><Maximize className="h-5 w-5" /></button>
