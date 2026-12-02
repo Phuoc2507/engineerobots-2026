@@ -62,8 +62,11 @@ export default function DrawConsole({ drawId, teams }: { drawId: string; teams: 
     setResult(null);
     setPending(res.slot_code); // tên đã ghi vào DB ngay, nhưng tạm ẩn trên bảng đấu tới khi vòng quay dừng
     setSpinning(true);
-    // 1 frame để vòng quay nhận danh sách ô cũ rồi mới bắt đầu chuyển động
-    requestAnimationFrame(() => setRotation((r) => targetRotation(r, Math.max(idx, 0), snapshot.length)));
+    // Chờ 2 khung hình: để trình duyệt kịp vẽ vòng quay ở vị trí cũ (đã gắn transition) rồi mới đổi góc,
+    // nếu không trình duyệt gộp lại và bỏ qua hiệu ứng chuyển động (nhảy thẳng tới kết quả)
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      setRotation((r) => targetRotation(r, Math.max(idx, 0), snapshot.length))
+    ));
     // Dừng lại giữ nguyên vòng quay đang chỉ vào ô vừa bốc tới khi BTC mời đội kế tiếp
     timer.current = setTimeout(() => {
       setSpinning(false);

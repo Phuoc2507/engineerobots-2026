@@ -20,10 +20,12 @@ export default function DrawWheel({ slots, rotation, spinning, highlight }: { sl
       <svg viewBox="0 0 40 48" className="absolute left-1/2 top-0 z-10 w-[9%] -translate-x-1/2 -translate-y-[35%] drop-shadow-lg" aria-hidden>
         <path d="M20 46 L4 10 A16 16 0 1 1 36 10 Z" fill="#FFC20E" stroke="#031D3A" strokeWidth="3" />
       </svg>
+      {/* Bóng đổ tĩnh đặt sau vòng quay (không nằm trên phần xoay để tránh vẽ lại bóng mỗi khung hình) */}
+      <div className="pointer-events-none absolute inset-[2%] rounded-full shadow-2xl shadow-navy/30" aria-hidden />
       <svg
         viewBox="0 0 400 400" role="img" aria-label={`Vòng quay ${slots.length} vị trí còn trống`}
-        className="h-full w-full drop-shadow-2xl"
-        style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 6s cubic-bezier(0.12, 0.6, 0.08, 1)" : "none" }}
+        className="relative h-full w-full"
+        style={{ transform: `rotate(${rotation}deg) translateZ(0)`, transition: spinning ? "transform 6s cubic-bezier(0.12, 0.6, 0.08, 1)" : "none", willChange: spinning ? "transform" : "auto" }}
       >
         <circle cx={R} cy={R} r={R} fill="#031D3A" />
         {slots.length === 0 && <text x={R} y={R} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="22" fontWeight="700">Hết vị trí</text>}
