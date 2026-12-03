@@ -74,13 +74,14 @@ export default async function TeamDashboard() {
   const isLeader = team.leader_email.toLowerCase() === email;
   const leader = members.find((m) => m.role === "LEADER");
   const open = Date.now() <= new Date(live.registrationDeadline).getTime();
-  const editable = team.status !== "APPROVED" && open;
+  // Đội chưa duyệt (Chờ duyệt / cần bổ sung): đội trưởng vẫn sửa hồ sơ, thêm thành viên kể cả sau hạn đăng ký
+  // (khớp update_team trong DB). Thành viên tự rời đội thì vẫn theo hạn đăng ký (leave_team).
+  const editable = team.status !== "APPROVED";
   const status = STATUS[team.status] ?? { label: team.status, tone: "bg-slate-100 text-slate-600" };
-
 
   const lockedReason = team.status === "APPROVED"
     ? "Đội đã được duyệt — mọi thay đổi vui lòng liên hệ BTC."
-    : !open ? "Đã quá hạn đăng ký — hồ sơ được khóa." : undefined;
+    : !isLeader && !open ? "Đã quá hạn đăng ký — muốn đổi thông tin hoặc rời đội, nhờ đội trưởng sửa hồ sơ khi đội còn chờ duyệt." : undefined;
 
   const steps = [
     { label: "Gửi hồ sơ", done: true },
@@ -95,7 +96,7 @@ export default async function TeamDashboard() {
         email={email}
         isLeader={isLeader}
         canEdit={isLeader && editable}
-        canLeave={isLeader ? team.status !== "APPROVED" : editable && members.length > 3}
+        canLeave={isLeader ? team.status !== "APPROVED" : editable && open && members.length > 3}
         lockedReason={lockedReason ?? (!isLeader && members.length <= 3 ? "Đội đang có 3 người (tối thiểu) — muốn rời đội, nhờ đội trưởng thay người khác vào trước." : undefined)}
         initial={{
           team: { team_name: team.team_name, major: team.major },
