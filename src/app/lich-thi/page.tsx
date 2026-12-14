@@ -61,7 +61,18 @@ export default async function SchedulePage() {
   const matches = (data ?? []) as MatchRow[];
   const standings = ((st ?? []) as StandingRow[]).filter((r) => r.played > 0);
   const standingStages = Array.from(new Set(standings.map((r) => r.stage)));
-  const stages = Array.from(new Set(matches.map((m) => m.stage)));
+  // Thứ tự hiển thị: 4 bảng trước, rồi Vòng chung kết xếp hạng, rồi các vòng khác
+  const STAGE_ORDER = ["Bảng A", "Bảng B", "Bảng C", "Bảng D", "Vòng chung kết xếp hạng"];
+  const KO_ORDER = ["TK1", "TK2", "TK3", "TK4", "BK1", "BK2", "CK", "H3"];
+  const orderStage = (s: string) => { const i = STAGE_ORDER.indexOf(s); return i < 0 ? 99 : i; };
+  const stages = Array.from(new Set(matches.map((m) => m.stage))).sort((a, b) => orderStage(a) - orderStage(b) || a.localeCompare(b, "vi"));
+  const inStage = (stage: string) => {
+    const list = matches.filter((m) => m.stage === stage);
+    if (stage === "Vòng chung kết xếp hạng") {
+      return list.sort((a, b) => KO_ORDER.indexOf(a.match_code ?? "") - KO_ORDER.indexOf(b.match_code ?? ""));
+    }
+    return list;
+  };
 
   return (
     <PortalShell title={c.pages.scheduleTitle} subtitle={c.pages.scheduleSubtitle}>
@@ -85,9 +96,14 @@ export default async function SchedulePage() {
       </section>
 
       <section className="mt-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 md:p-7">
-        <h2 className="flex items-center gap-2 font-display text-xl uppercase tracking-wide text-navy">
-          <Swords className="h-5 w-5 text-mech-red" /> Lịch trận đấu
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-display text-xl uppercase tracking-wide text-navy">
+            <Swords className="h-5 w-5 text-mech-red" /> Lịch trận đấu
+          </h2>
+          <Link href="/nhanh-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ice px-3 py-1.5 text-sm font-semibold text-navy-600 transition hover:bg-navy-600 hover:text-white">
+            <Trophy className="h-4 w-4" /> Sơ đồ nhánh đấu Vòng chung kết →
+          </Link>
+        </div>
         {matches.length === 0 ? (
           <div className="mt-4 rounded-lg bg-ice p-6 text-center text-sm text-slate-500">
             <p className="font-semibold text-navy">Lịch trận sẽ công bố sau buổi bốc thăm chia bảng.</p>
@@ -102,7 +118,7 @@ export default async function SchedulePage() {
               <div key={stage}>
                 <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-mech-red">{stage}</h3>
                 <ul className="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
-                  {matches.filter((m) => m.stage === stage).map((m) => {
+                  {inStage(stage).map((m) => {
                     const st = MATCH_STATUS[m.status] ?? { label: m.status, tone: "bg-slate-100 text-slate-600" };
                     const show = m.status !== "SCHEDULED" && m.status !== "READY";
                     return (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, Gamepad2, Loader2, MonitorPlay, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, Gamepad2, GitBranch, Loader2, MonitorPlay, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ErrorBox, btnDanger, btnGhost, btnPrimary, card, input, useRpc } from "@/components/admin/ui";
 
 export type TeamOption = { id: string; team_name: string; inspection_passed: boolean };
@@ -28,6 +28,16 @@ export default function MatchManager({ matches, teams }: { matches: AdminMatch[]
   const { busy, error, call } = useRpc();
   const [form, setForm] = useState<Form | null>(null);
   const [swap, setSwap] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+
+  // Tự điền đội vào nhánh đấu (Vòng chung kết xếp hạng) từ bảng xếp hạng & kết quả vòng trước
+  const syncBracket = async () => {
+    setNote("");
+    const r = await call<number>("sync-bracket", "admin_sync_bracket", {}, {
+      confirm: "Điền đội vào nhánh đấu từ bảng xếp hạng (Nhất/Nhì mỗi bảng) và đội thắng vòng trước?\n\nChỉ cập nhật các trận khung chưa bắt đầu.",
+    });
+    if (!r.error && r.data !== null) setNote(r.data > 0 ? `Đã cập nhật ${r.data} trận khung.` : "Chưa có đội nào để điền (vòng bảng/vòng trước chưa đủ kết quả).");
+  };
   const name = (id: string | null) => teams.find((t) => t.id === id)?.team_name ?? (id ? "Đội (không còn duyệt)" : "Chờ xác định");
 
   const save = async () => {
@@ -62,8 +72,12 @@ export default function MatchManager({ matches, teams }: { matches: AdminMatch[]
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setForm({ ...EMPTY })} className={btnPrimary}><Plus className="h-4 w-4" /> Thêm trận</button>
+        <button onClick={syncBracket} disabled={busy === "sync-bracket"} className={btnGhost}>
+          {busy === "sync-bracket" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />} Đồng bộ nhánh đấu từ BXH
+        </button>
         {teams.length < 2 && <p className="self-center text-sm text-slate-500">Cần ít nhất 2 đội đã duyệt để xếp trận đối kháng.</p>}
       </div>
+      {note && <p className="-mt-2 text-sm font-semibold text-navy-600">{note}</p>}
 
       {form && (
         <section className={card}>

@@ -60,6 +60,7 @@ export const DEFAULT_CONTENT = {
       ...NAV_LINKS.map((l) => ({ label: l.label, href: `/${l.href}` })),
       { label: "Thể lệ chi tiết", href: "/rules" },
       { label: "Lịch thi & bảng xếp hạng", href: "/lich-thi" },
+      { label: "Vòng chung kết xếp hạng", href: "/nhanh-dau" },
       { label: "Bình chọn khán giả", href: "/vote" },
     ],
     facultyTitle: "Đơn vị chỉ đạo",
