@@ -33,7 +33,7 @@ export default function StageBracket({ brand }: { brand: Brand }) {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-part-stage bg-tech-grid bg-grid-40 text-white">
-      <TopBar brand={brand} title="Nhánh đấu" icon={Trophy} />
+      <TopBar brand={brand} title="Vòng chung kết xếp hạng" icon={Trophy} />
       <div className="mx-10 h-px bg-gradient-to-r from-transparent via-mech-gold/70 to-transparent" />
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 pb-10 pt-4">
         {!anyPlayed && (
