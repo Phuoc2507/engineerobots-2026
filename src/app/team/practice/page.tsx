@@ -36,6 +36,7 @@ export default async function PracticePage() {
         <div>
           <p>Đội <b className="text-navy">{team.team_name}</b>. BTC mở lịch chạy thử 1 tuần trước ngày thi.</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li><b className="text-navy">Mỗi đội chỉ được đặt 1 lịch chạy thử.</b></li>
             <li>Khung giờ đã có đội đặt sẽ hiện “Kín” — chọn khung khác.</li>
             <li>Muốn đổi giờ: hủy khung đã đặt (trước giờ thử ít nhất 1 tiếng) rồi đặt khung mới.</li>
             <li>Có mặt đúng giờ và đưa mã QR của đội để BTC check-in.</li>
