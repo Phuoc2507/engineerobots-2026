@@ -243,7 +243,7 @@ export const DEFAULT_CONTENT = {
     idleTitle: SITE.name,
     idleText: "Trận đấu sẽ bắt đầu trong ít phút",
     poster: "/images/an-pham/kv-ngang.webp",
-    slides: [{ image: "/images/an-pham/kv-ngang.webp" }, { image: "/images/an-pham/kv-vuong.webp" }],
+    slides: [{ image: "/images/an-pham/kv-ngang.webp" }],
     slideSeconds: "10",
     scheduleTitle: "Lịch thi đấu",
     scheduleEmpty: "Chưa có trận nào sắp diễn ra",

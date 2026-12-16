@@ -8,9 +8,11 @@ import { createClient } from "@/lib/supabase/client";
 import { MATCH_STATUS } from "@/lib/site";
 import type { Content } from "@/lib/content";
 import StageBoard from "@/components/stage/StageBoard";
+import StageBracket from "@/components/stage/StageBracket";
+import { TopBar } from "@/components/stage/TopBar";
 
 export type StageContent = Content["stage"];
-export type StageView = "lich" | "bangdiem" | "anpham";
+export type StageView = "lich" | "bangdiem" | "anpham" | "nhanhdau";
 export type SchedRow = {
   id: string; match_code: string | null; stage: string | null; status: string; start_time: string | null;
   red_team: string | null; blue_team: string | null; red_score: number; blue_score: number; winner: "RED" | "BLUE" | null;
@@ -55,6 +57,7 @@ export default function StageScreen({ s, brand, view, matchId }: { s: StageConte
     <>
       {view === "lich" ? <ScheduleScreen s={s} brand={brand} upcoming={upcoming} results={results} />
         : view === "anpham" ? <Slideshow images={slides.length ? slides : [s.poster]} seconds={Number(s.slideSeconds) || 10} full />
+        : view === "nhanhdau" ? <StageBracket brand={brand} />
         : <BoardScreen s={s} brand={brand} rows={rows} upcoming={upcoming} matchId={matchId} />}
       <ControlBar view={view} matchId={matchId} />
     </>
@@ -109,30 +112,6 @@ function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; b
     <StageBoard matchId={id} siteName={brand.siteName} logo={brand.logo} idleView={waiting}
       autoIdleSeconds={matchId ? undefined : Number(s.resultSeconds) || 120}
       next={s.showNext ? next : null} nextLabel={s.nextLabel} />
-  );
-}
-
-function Clock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  return <span className="font-display text-4xl tabular-nums">{now?.toLocaleTimeString("vi-VN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) ?? ""}</span>;
-}
-
-// Thanh trên cùng: bộ logo + tên giải · tiêu đề giữa màn hình · đồng hồ
-function TopBar({ brand, title }: { brand: Brand; title?: string }) {
-  return (
-    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-10 pb-4 pt-6">
-      <div className="flex min-w-0 items-center gap-4">
-        {brand.logo && <img src={brand.logo} alt="Logo đơn vị tổ chức" className="h-14 w-auto shrink-0 object-contain" />}
-        <p className="truncate font-display text-3xl uppercase tracking-wide">{brand.siteName}</p>
-      </div>
-      {title ? (
-        <h1 className="flex items-center gap-4 font-display text-6xl uppercase tracking-wide text-mech-gold drop-shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
-          <CalendarClock className="h-12 w-12" /> {title}
-        </h1>
-      ) : <span />}
-      <div className="flex justify-end"><Clock /></div>
-    </header>
   );
 }
 
@@ -227,6 +206,7 @@ function ControlBar({ view, matchId }: { view: StageView; matchId?: string }) {
   const items: { v: StageView; label: string; icon: typeof Radio }[] = [
     { v: "lich", label: "Lịch thi đấu", icon: CalendarClock },
     { v: "bangdiem", label: "Bảng điểm", icon: Radio },
+    { v: "nhanhdau", label: "Nhánh đấu", icon: Trophy },
     { v: "anpham", label: "Ấn phẩm", icon: Images },
   ];
   return (

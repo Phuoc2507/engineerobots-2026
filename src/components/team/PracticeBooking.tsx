@@ -17,7 +17,6 @@ export type PracticeSlot = {
 };
 
 const TZ = "Asia/Ho_Chi_Minh";
-const MAX_PER_WEEK = 2;
 const fmtTime = (s: string) => new Date(s).toLocaleTimeString("vi-VN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 const fmtDay = (s: string) => new Date(s).toLocaleDateString("vi-VN", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit" });
 const dayKey = (s: string) => new Date(s).toLocaleDateString("en-CA", { timeZone: TZ });
@@ -34,6 +33,7 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
     return Array.from(map.entries());
   }, [slots]);
   const mine = slots.filter((s) => s.my_booking_id);
+  const locked = mine.length >= 1; // đã có lịch → khóa các slot khác
 
   const act = async (slot: PracticeSlot) => {
     if (slot.my_booking_id && !window.confirm(`Hủy slot ${fmtTime(slot.starts_at)} ngày ${fmtDay(slot.starts_at)}?`)) return;
@@ -56,11 +56,13 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
             <CalendarClock className="h-5 w-5 text-mech-red" /> Đặt lịch thử sa bàn
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Slot 15 phút · tối đa {MAX_PER_WEEK} slot/tuần · hủy trước giờ thử ít nhất 1 tiếng.
+            Slot 15 phút · mỗi đội chỉ đặt 1 lịch thử · hủy trước giờ thử ít nhất 1 tiếng.
           </p>
         </div>
         {approved && (
-          <span className="rounded-full bg-ice px-3 py-1 text-xs font-bold text-navy-600">Đội đã đặt {mine.length} slot</span>
+          <span className="rounded-full bg-ice px-3 py-1 text-xs font-bold text-navy-600">
+            {mine.length > 0 ? "Đội đã đặt lịch thử" : "Đội chưa đặt lịch thử"}
+          </span>
         )}
       </header>
 
@@ -109,12 +111,13 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
                   {list.map((s) => {
                     const full = s.booked >= s.capacity && !s.my_booking_id;
                     const past = new Date(s.starts_at).getTime() <= Date.now();
+                    const blocked = locked && !s.my_booking_id; // đội đã có lịch khác
                     const label = `${fmtTime(s.starts_at)}–${fmtTime(s.ends_at)}`;
                     return (
                       <li key={s.id}>
                         <button
                           type="button"
-                          disabled={full || past || busy !== null}
+                          disabled={full || past || blocked || busy !== null}
                           onClick={() => act(s)}
                           aria-label={s.my_booking_id ? `Hủy slot ${label}` : full ? `Slot ${label} đã kín` : `Đặt slot ${label}`}
                           className={`group flex h-14 w-full flex-col items-center justify-center rounded-lg text-sm font-bold transition disabled:cursor-not-allowed ${
@@ -122,14 +125,16 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
                               ? "bg-navy-600 text-white hover:bg-mech-red"
                               : full || past
                                 ? "bg-slate-100 text-slate-400 line-through"
-                                : "bg-ice text-navy ring-1 ring-slate-200 hover:bg-navy-600 hover:text-white"
+                                : blocked
+                                  ? "bg-slate-100 text-slate-300"
+                                  : "bg-ice text-navy ring-1 ring-slate-200 hover:bg-navy-600 hover:text-white"
                           }`}
                         >
                           {busy === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : fmtTime(s.starts_at)}
                           <span className="text-[10px] font-semibold uppercase tracking-wider opacity-80">
                             {s.my_booking_id ? (
                               <span className="inline-flex items-center gap-0.5"><span className="group-hover:hidden">Đã đặt</span><span className="hidden items-center group-hover:inline-flex"><X className="h-3 w-3" />Hủy</span></span>
-                            ) : full ? "Kín" : s.capacity > 1 ? `Còn ${s.capacity - s.booked}` : "Trống"}
+                            ) : full ? "Kín" : blocked ? "—" : s.capacity > 1 ? `Còn ${s.capacity - s.booked}` : "Trống"}
                           </span>
                         </button>
                       </li>
