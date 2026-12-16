@@ -68,7 +68,7 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-part-stage bg-tech-grid text-white">
+    <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-4">
         <div className="flex min-w-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,12 +76,12 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
         </div>
         <div className="text-center">
           <p className="font-display text-5xl uppercase leading-none tracking-wide">{siteName ?? SITE.name}</p>
-          <p className="mt-2 text-3xl font-bold uppercase leading-none tracking-wider text-mech-gold">{m.stage}</p>
+          <p className="mt-2 text-3xl font-bold uppercase leading-none tracking-wider text-mech-red">{m.stage}</p>
         </div>
         <div className="flex justify-end">
           {m.match_code && (
             <p className="text-right leading-none">
-              <span className="block text-base font-bold uppercase tracking-[0.25em] text-white/70">Mã trận</span>
+              <span className="block text-base font-bold uppercase tracking-[0.25em] text-slate-500">Mã trận</span>
               <span className="mt-1 block font-display text-5xl uppercase tracking-wide">{m.match_code}</span>
             </p>
           )}
@@ -90,14 +90,14 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
 
       <main className="grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-8 px-8">
         <Side name={data.red?.team_name} score={m.red_score} tone="bg-team-red" win={m.status === "FINISHED" && m.winner === "RED"} totals={groupTotals(data.events, "RED")} fouls={foulList(data.events, "RED")} />
-        <div className={`rounded-2xl px-10 py-5 text-center ${urgent ? "animate-pulse bg-mech-red" : "bg-black/30"}`}>
+        <div className={`rounded-2xl px-10 py-5 text-center ${urgent ? "animate-pulse bg-mech-red text-white" : "bg-white text-navy shadow-sm ring-1 ring-slate-200"}`}>
           <p className="font-display text-[clamp(7rem,22vh,12rem)] leading-none tabular-nums">{fmtClock(remaining)}</p>
-          <p className="mt-2 text-2xl font-bold uppercase tracking-widest text-white/80">{MATCH_STATUS[m.status] ?? m.status}</p>
+          <p className={`mt-2 text-2xl font-bold uppercase tracking-widest ${urgent ? "text-white/80" : "text-slate-500"}`}>{MATCH_STATUS[m.status] ?? m.status}</p>
         </div>
         <Side name={data.blue?.team_name} score={m.blue_score} tone="bg-team-blue" win={m.status === "FINISHED" && m.winner === "BLUE"} totals={groupTotals(data.events, "BLUE")} fouls={foulList(data.events, "BLUE")} />
       </main>
 
-      <button onClick={() => { setSound(!sound); if (!sound) beep(660, 80); }} className="fixed bottom-4 left-4 z-40 rounded-full bg-white/10 p-2 opacity-40 hover:opacity-100" aria-label={sound ? "Tắt âm thanh" : "Bật âm thanh"}>
+      <button onClick={() => { setSound(!sound); if (!sound) beep(660, 80); }} className="fixed bottom-4 left-4 z-40 rounded-full bg-navy/10 p-2 opacity-40 hover:opacity-100" aria-label={sound ? "Tắt âm thanh" : "Bật âm thanh"}>
         {sound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
       </button>
 
@@ -107,17 +107,17 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
             {m.winner ? `Chiến thắng: ${m.winner === "RED" ? data.red?.team_name : data.blue?.team_name}` : "Hòa"}
           </p>
         ) : latest ? (
-          <p className="rounded-xl bg-black/30 py-3 text-center text-xl">
-            <span className={latest.team_color === "RED" ? "text-red-300" : "text-sky-300"}>{latest.team_color === "RED" ? data.red?.team_name : data.blue?.team_name}</span>
+          <p className="rounded-xl bg-white py-3 text-center text-xl shadow-sm ring-1 ring-slate-200">
+            <span className={latest.team_color === "RED" ? "text-mech-red" : "text-navy-600"}>{latest.team_color === "RED" ? data.red?.team_name : data.blue?.team_name}</span>
             {" · "}{evLabel(latest)} <b>{latest.point_value > 0 ? "+" : ""}{latest.point_value}</b>
           </p>
         ) : <div className="h-14" />}
         {next && m.status !== "FINISHED" && (
-          <p className="mt-3 flex items-center justify-center gap-3 text-lg text-white/80">
+          <p className="mt-3 flex items-center justify-center gap-3 text-lg text-slate-600">
             <span className="rounded-md bg-mech-gold px-2.5 py-0.5 text-sm font-bold uppercase tracking-wider text-navy">{nextLabel}</span>
-            <span className="font-bold tabular-nums text-white">{next.time}</span>
+            <span className="font-bold tabular-nums text-navy">{next.time}</span>
             {next.code && <span>· {next.code} ·</span>}
-            <span className="font-semibold text-red-300">{next.red}</span> <span className="text-white/50">vs</span> <span className="font-semibold text-sky-300">{next.blue}</span>
+            <span className="font-semibold text-mech-red">{next.red}</span> <span className="text-slate-400">vs</span> <span className="font-semibold text-navy-600">{next.blue}</span>
           </p>
         )}
       </footer>
@@ -163,9 +163,9 @@ export function Side({ name, score, tone, win, totals, fouls }: { name?: string;
 function Idle({ obs, idle }: { obs: boolean; idle?: IdleText }) {
   if (obs) return null;
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-part-stage bg-tech-grid text-center text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-white via-ice to-fmes/20 text-center text-navy">
       <p className="font-display text-7xl uppercase">{idle?.idleTitle ?? SITE.name}</p>
-      <p className="mt-4 text-2xl text-white/70">{idle?.idleText ?? "Trận đấu sẽ bắt đầu trong ít phút"}</p>
+      <p className="mt-4 text-2xl text-slate-600">{idle?.idleText ?? "Trận đấu sẽ bắt đầu trong ít phút"}</p>
     </div>
   );
 }

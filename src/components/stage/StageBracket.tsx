@@ -32,12 +32,12 @@ export default function StageBracket({ brand }: { brand: Brand }) {
   const { R, anyPlayed } = resolveBracket(matches, standings);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-part-stage bg-tech-grid bg-grid-40 text-white">
+    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} title="Vòng chung kết xếp hạng" icon={Trophy} />
-      <div className="mx-10 h-px bg-gradient-to-r from-transparent via-mech-gold/70 to-transparent" />
+      <div className="mx-10 h-px bg-gradient-to-r from-transparent via-navy-600/30 to-transparent" />
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 pb-10 pt-4">
         {!anyPlayed && (
-          <p className="mb-5 rounded-full bg-white/10 px-6 py-2 text-lg text-white/75 ring-1 ring-white/10">
+          <p className="mb-5 rounded-full bg-white px-6 py-2 text-lg text-slate-600 shadow-sm ring-1 ring-slate-200">
             Vòng bảng chưa có kết quả — các ô đang hiển thị vị trí (Nhất · Nhì mỗi bảng).
           </p>
         )}
@@ -59,7 +59,7 @@ export default function StageBracket({ brand }: { brand: Brand }) {
           </RoundCol>
         </div>
         <div className="mt-6 w-80">
-          <p className="mb-2 text-center text-sm font-bold uppercase tracking-[0.25em] text-white/50">Tranh hạng 3</p>
+          <p className="mb-2 text-center text-sm font-bold uppercase tracking-[0.25em] text-slate-400">Tranh hạng 3</p>
           <Card r={R.H3} />
         </div>
       </main>
@@ -70,7 +70,7 @@ export default function StageBracket({ brand }: { brand: Brand }) {
 function RoundCol({ header, two, children }: { header: string; two?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex w-72 flex-col">
-      <p className="mb-3 text-center text-sm font-bold uppercase tracking-[0.25em] text-white/50">{header}</p>
+      <p className="mb-3 text-center text-sm font-bold uppercase tracking-[0.25em] text-slate-400">{header}</p>
       <div className={`flex h-[460px] flex-col ${two ? "justify-between" : "justify-center"}`}>{children}</div>
     </div>
   );
@@ -79,14 +79,14 @@ function RoundCol({ header, two, children }: { header: string; two?: boolean; ch
 function Card({ r, champion }: { r: Resolved; champion?: boolean }) {
   const running = r.status === "RUNNING" || r.status === "PAUSED";
   return (
-    <div className={`rounded-2xl bg-white/[0.07] p-2 ring-1 ${champion ? "ring-mech-gold/60" : "ring-white/10"}`}>
+    <div className={`rounded-2xl bg-white p-2 shadow-sm ring-1 ${champion ? "ring-mech-gold/60" : "ring-slate-200"}`}>
       <div className="flex items-center justify-between px-2 pb-1 pt-0.5">
-        <span className="text-xs font-bold uppercase tracking-[0.15em] text-white/50">{r.title}</span>
+        <span className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">{r.title}</span>
         {running && <span className="inline-flex items-center gap-1 rounded-full bg-mech-red px-2 py-0.5 text-[11px] font-bold text-white"><Radio className="h-3 w-3" /> Đang đấu</span>}
-        {r.status === "FINISHED" && <span className="text-[11px] font-bold uppercase tracking-wide text-white/45">Kết thúc</span>}
+        {r.status === "FINISHED" && <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Kết thúc</span>}
       </div>
       <SlotRow slot={r.red} champion={champion} />
-      <div className="mx-2 border-t border-white/10" />
+      <div className="mx-2 border-t border-slate-100" />
       <SlotRow slot={r.blue} champion={champion} />
     </div>
   );
@@ -95,12 +95,12 @@ function Card({ r, champion }: { r: Resolved; champion?: boolean }) {
 function SlotRow({ slot, champion }: { slot: Slot; champion?: boolean }) {
   const known = !!slot.name;
   return (
-    <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${slot.won ? (champion ? "bg-mech-gold/20" : "bg-white/15") : ""}`}>
-      <span className={`min-w-0 flex-1 truncate text-lg ${known ? "font-bold text-white" : "italic text-white/45"}`}>
+    <div className={`flex items-center gap-2 rounded-xl px-3 py-2.5 ${slot.won ? (champion ? "bg-mech-gold/15" : "bg-navy-600/10") : ""}`}>
+      <span className={`min-w-0 flex-1 truncate text-lg ${known ? "font-bold text-navy" : "italic text-slate-400"} ${slot.won ? "text-navy-600" : ""}`}>
         {slot.name ?? slot.label}
         {slot.won && <Trophy className="ml-1.5 inline h-4 w-4 text-mech-gold" aria-label="Thắng" />}
       </span>
-      {slot.reveal && <span className={`font-display text-2xl tabular-nums ${slot.won ? "text-mech-gold" : "text-white/40"}`}>{slot.score}</span>}
+      {slot.reveal && <span className={`font-display text-2xl tabular-nums ${slot.won ? "text-navy-600" : "text-slate-300"}`}>{slot.score}</span>}
     </div>
   );
 }

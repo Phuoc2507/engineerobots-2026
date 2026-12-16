@@ -21,8 +21,8 @@ export function TopBar({ brand, title, icon: Icon = CalendarClock }: { brand: { 
         <p className="truncate font-display text-3xl uppercase tracking-wide">{brand.siteName}</p>
       </div>
       {title ? (
-        <h1 className="flex items-center gap-4 font-display text-6xl uppercase tracking-wide text-mech-gold drop-shadow-[0_4px_16px_rgba(0,0,0,0.35)]">
-          <Icon className="h-12 w-12" /> {title}
+        <h1 className="flex items-center gap-4 font-display text-6xl uppercase tracking-wide text-navy">
+          <Icon className="h-12 w-12 text-mech-red" /> {title}
         </h1>
       ) : <span />}
       <div className="flex justify-end"><Clock /></div>

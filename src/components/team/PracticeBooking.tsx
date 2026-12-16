@@ -34,6 +34,10 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
   }, [slots]);
   const mine = slots.filter((s) => s.my_booking_id);
   const locked = mine.length >= 1; // đã có lịch → khóa các slot khác
+  // Thời lượng slot lấy thẳng từ dữ liệu BTC mở, tránh ghi cứng sai số phút
+  const slotMinutes = slots.length
+    ? Math.round((new Date(slots[0].ends_at).getTime() - new Date(slots[0].starts_at).getTime()) / 60000)
+    : 30;
 
   const act = async (slot: PracticeSlot) => {
     if (slot.my_booking_id && !window.confirm(`Hủy slot ${fmtTime(slot.starts_at)} ngày ${fmtDay(slot.starts_at)}?`)) return;
@@ -56,7 +60,7 @@ export default function PracticeBooking({ slots, approved }: { slots: PracticeSl
             <CalendarClock className="h-5 w-5 text-mech-red" /> Đặt lịch thử sa bàn
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Slot 15 phút · mỗi đội chỉ đặt 1 lịch thử · hủy trước giờ thử ít nhất 1 tiếng.
+            Slot {slotMinutes} phút · mỗi đội chỉ đặt 1 lịch thử · hủy trước giờ thử ít nhất 1 tiếng.
           </p>
         </div>
         {approved && (

@@ -88,20 +88,20 @@ function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; b
   const id = matchId ?? (!autoLive && prevId ? prevId : autoId);
   const next = nextInfo(upcoming.find((r) => r.id !== id && !LIVE.includes(r.status)));
   const waiting = (
-    <div className="flex h-screen flex-col overflow-hidden bg-part-stage bg-tech-grid bg-grid-40 text-white">
+    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} />
       <main className="flex flex-1 flex-col items-center justify-center px-10 pb-16 text-center">
-        <Radio className="h-16 w-16 text-mech-gold" />
+        <Radio className="h-16 w-16 text-mech-red" />
         {s.idleTitle && <p className="mt-6 font-display text-7xl uppercase leading-tight">{s.idleTitle}</p>}
-        {s.idleText && <p className="mt-3 text-3xl text-white/75">{s.idleText}</p>}
+        {s.idleText && <p className="mt-3 text-3xl text-slate-600">{s.idleText}</p>}
         {next && (
-          <div className="mt-12 rounded-3xl bg-black/25 px-10 py-6 ring-1 ring-white/10">
-            <p className="text-lg font-bold uppercase tracking-[0.3em] text-mech-gold">{s.nextLabel}</p>
-            <p className="mt-3 font-display text-4xl tabular-nums">{next.time}{next.code && <span className="text-white/60"> · {next.code}</span>}</p>
+          <div className="mt-12 rounded-3xl bg-white px-10 py-6 shadow-sm ring-1 ring-slate-200">
+            <p className="text-lg font-bold uppercase tracking-[0.3em] text-navy-600">{s.nextLabel}</p>
+            <p className="mt-3 font-display text-4xl tabular-nums">{next.time}{next.code && <span className="text-slate-500"> · {next.code}</span>}</p>
             <p className="mt-4 flex items-center justify-center gap-5 text-3xl font-bold">
-              <span className="rounded-xl bg-team-red px-5 py-2">{next.red}</span>
-              <span className="font-display text-white/70">VS</span>
-              <span className="rounded-xl bg-team-blue px-5 py-2">{next.blue}</span>
+              <span className="rounded-xl bg-team-red px-5 py-2 text-white">{next.red}</span>
+              <span className="font-display text-slate-400">VS</span>
+              <span className="rounded-xl bg-team-blue px-5 py-2 text-white">{next.blue}</span>
             </p>
           </div>
         )}
@@ -118,17 +118,17 @@ function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; b
 function MatchRow({ r, next, result }: { r: SchedRow; next?: boolean; result?: boolean }) {
   const live = LIVE.includes(r.status);
   return (
-    <li className={`rounded-2xl px-6 py-4 ${live ? "bg-mech-red/90 shadow-lg shadow-mech-red/30" : next ? "bg-white/15 ring-2 ring-mech-gold" : "bg-white/[0.07] ring-1 ring-white/10"}`}>
+    <li className={`rounded-2xl bg-white px-6 py-4 shadow-sm ring-1 ${live ? "shadow-lg shadow-mech-red/20 ring-2 ring-mech-red" : next ? "ring-2 ring-mech-gold" : "ring-slate-200"}`}>
       <div className="flex items-center justify-between gap-3 text-lg font-bold uppercase tracking-wider">
-        <span className="font-display text-2xl tabular-nums text-mech-gold">{result ? r.match_code : fmtStart(r.start_time)}</span>
-        <span className="text-white/70">{result ? r.stage : `${r.match_code ?? ""}${r.stage ? ` · ${r.stage}` : ""}`}</span>
-        {live ? <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-0.5 text-sm text-mech-red"><Radio className="h-4 w-4" /> {MATCH_STATUS[r.status]}</span>
+        <span className="font-display text-2xl tabular-nums text-navy-600">{result ? r.match_code : fmtStart(r.start_time)}</span>
+        <span className="text-slate-500">{result ? r.stage : `${r.match_code ?? ""}${r.stage ? ` · ${r.stage}` : ""}`}</span>
+        {live ? <span className="inline-flex items-center gap-1.5 rounded-full bg-mech-red px-3 py-0.5 text-sm text-white"><Radio className="h-4 w-4" /> {MATCH_STATUS[r.status]}</span>
           : next ? <span className="rounded-full bg-mech-gold px-3 py-0.5 text-sm text-navy">Tiếp theo</span> : null}
       </div>
       <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <span className={`truncate rounded-xl bg-team-red px-4 py-2 text-center text-2xl font-bold ${result && r.winner === "RED" ? "ring-4 ring-mech-gold" : ""}`}>{r.red_team ?? "Chờ xác định"}</span>
-        <span className="font-display text-3xl tabular-nums text-white/85">{result ? `${r.red_score} – ${r.blue_score}` : "VS"}</span>
-        <span className={`truncate rounded-xl bg-team-blue px-4 py-2 text-center text-2xl font-bold ${result && r.winner === "BLUE" ? "ring-4 ring-mech-gold" : ""}`}>{r.blue_team ?? "Chờ xác định"}</span>
+        <span className={`truncate rounded-xl bg-team-red px-4 py-2 text-center text-2xl font-bold text-white ${result && r.winner === "RED" ? "ring-4 ring-mech-gold" : ""}`}>{r.red_team ?? "Chờ xác định"}</span>
+        <span className="font-display text-3xl tabular-nums text-navy-600">{result ? `${r.red_score} – ${r.blue_score}` : "VS"}</span>
+        <span className={`truncate rounded-xl bg-team-blue px-4 py-2 text-center text-2xl font-bold text-white ${result && r.winner === "BLUE" ? "ring-4 ring-mech-gold" : ""}`}>{r.blue_team ?? "Chờ xác định"}</span>
       </div>
     </li>
   );
@@ -140,13 +140,13 @@ export function ScheduleScreen({ s, brand, upcoming, results }: { s: StageConten
   const list = upcoming.slice(0, Number(s.scheduleCount) || 8);
   const empty = !upcoming.length && !results.length;
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-part-stage bg-tech-grid bg-grid-40 text-white">
+    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} title={s.scheduleTitle} />
-      <div className="mx-10 h-px bg-gradient-to-r from-transparent via-mech-gold/70 to-transparent" />
+      <div className="mx-10 h-px bg-gradient-to-r from-transparent via-navy-600/30 to-transparent" />
       {empty ? (
         <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-10 pb-10 text-center">
-          {s.poster && <img src={s.poster} alt="" className="max-h-[52vh] w-auto rounded-3xl object-contain shadow-2xl shadow-black/40 ring-1 ring-white/10" />}
-          <p className="flex items-center gap-3 text-4xl font-bold text-white/85"><CalendarX2 className="h-10 w-10 text-mech-gold" /> {s.scheduleEmpty}</p>
+          {s.poster && <img src={s.poster} alt="" className="max-h-[52vh] w-auto rounded-3xl object-contain shadow-xl shadow-slate-300/50 ring-1 ring-slate-200" />}
+          <p className="flex items-center gap-3 text-4xl font-bold text-navy/80"><CalendarX2 className="h-10 w-10 text-mech-red" /> {s.scheduleEmpty}</p>
         </main>
       ) : (
         <main className={`grid min-h-0 flex-1 gap-10 px-10 pb-8 pt-6 ${results.length && upcoming.length ? "grid-cols-[3fr_2fr]" : ""}`}>
@@ -159,7 +159,7 @@ export function ScheduleScreen({ s, brand, upcoming, results }: { s: StageConten
           )}
           {results.length > 0 && (
             <section className="min-h-0 overflow-hidden">
-              <h2 className="mb-4 flex items-center gap-3 font-display text-3xl uppercase tracking-wide text-white/85"><Trophy className="h-8 w-8 text-mech-gold" /> {s.resultsTitle}</h2>
+              <h2 className="mb-4 flex items-center gap-3 font-display text-3xl uppercase tracking-wide text-navy/80"><Trophy className="h-8 w-8 text-mech-gold" /> {s.resultsTitle}</h2>
               <ol className="space-y-4">{results.map((r) => <MatchRow key={r.id} r={r} result />)}</ol>
             </section>
           )}
@@ -178,7 +178,7 @@ export function Slideshow({ images, seconds, full }: { images: string[]; seconds
     return () => clearInterval(t);
   }, [images.length, seconds]);
   return (
-    <div className={`${full ? "fixed inset-0 bg-black" : "absolute inset-0 bg-black/40"} overflow-hidden`}>
+    <div className={`${full ? "fixed inset-0 bg-white" : "absolute inset-0 bg-black/40"} overflow-hidden`}>
       {images.map((src, j) => (
         <div key={`${j}${src}`} className={`absolute inset-0 transition-opacity duration-1000 ${j === i % images.length ? "opacity-100" : "opacity-0"}`}>
           <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
