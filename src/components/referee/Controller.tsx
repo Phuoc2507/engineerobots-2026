@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, Wrench } from "lucide-react";
+import { ArrowLeft, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, Timer, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { countEv, evLabel, fmtClock, STAGE3_STEPS, useMatchLive, type Color } from "@/lib/match";
+import { countEv, evLabel, fmtClock, hasStage3, LEG_MARKS, legTime, STAGE3_STEPS, useMatchLive, type Color } from "@/lib/match";
 import { MATCH_STATUS } from "@/lib/site";
 
 // Trọng tài chính: điều khiển đồng hồ, Chiến thắng tuyệt đối, xử thắng, chỉnh điểm thủ công, kết thúc trận (thể lệ 2026: không có timeout kỹ thuật)
@@ -140,6 +140,35 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
               {spin("adj") || "Áp dụng"}
             </button>
           </div>}
+        </section>
+
+        <section className="rounded-2xl bg-white/5 p-5">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white/60"><Timer className="h-4 w-4" /> Thời gian qua chặng</h2>
+          <p className="mb-3 text-xs text-white/50">Giờ thư ký ghi khi robot qua hết chặng. Khi hòa, so thời gian Chặng 1 (nhanh hơn = thắng); Chặng 2 so Cơ hội vàng.</p>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-white/50">
+                <th className="py-1 text-left font-medium">Chặng</th>
+                <th className="py-1 text-right font-medium text-team-red">Đỏ · {data.red?.team_name ?? "—"}</th>
+                <th className="py-1 text-right font-medium text-team-blue">Xanh · {data.blue?.team_name ?? "—"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LEG_MARKS.filter((x) => x.leg <= 2 || hasStage3(m.stage)).map((x) => {
+                const r = legTime(data.events, "RED", x.key);
+                const b = legTime(data.events, "BLUE", x.key);
+                const redFast = r != null && (b == null || r < b);
+                const blueFast = b != null && (r == null || b < r);
+                return (
+                  <tr key={x.key} className="border-t border-white/10">
+                    <td className="py-2 font-bold">{x.label}</td>
+                    <td className={`py-2 text-right font-display text-2xl tabular-nums ${r == null ? "text-white/30" : redFast && !blueFast ? "text-emerald-300" : ""}`}>{r == null ? "—" : fmtClock(r)}</td>
+                    <td className={`py-2 text-right font-display text-2xl tabular-nums ${b == null ? "text-white/30" : blueFast && !redFast ? "text-emerald-300" : ""}`}>{b == null ? "—" : fmtClock(b)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </section>
 
         <section className="grid gap-5 md:grid-cols-[auto_1fr]">

@@ -88,13 +88,28 @@ export const SCORE_GROUPS: { key: ScoreGroup; label: string }[] = [
   { key: "CHUNG", label: "Chung · Retry · Cảnh cáo" },
 ];
 const GROUP_OF: Record<string, ScoreGroup> = {
-  FOUL_BARRIER: "C1",
+  FOUL_BARRIER: "C1", LEG1_DONE: "C1",
   FOUL_KNOCK_OWN_BLOCK: "C2", FOUL_GATE_BLOCKING: "C2", FOUL_KNOCK_OUT_BLOCK: "C2", FOUL_HOLD_OPP_BLOCK: "C2",
-  FOUL_LEAVE_C2: "C2", FOUL_TOUCH_GOLDEN: "C2", FOUL_QUAL_CROSS: "C2", FOUL_INVADE_ZONE: "C2",
-  FOUL_DROP_PROJECT: "C3", FOUL_TERRAIN_LINE: "C3", FOUL_LEAVE_C3: "C3", FOUL_CROSS_SIDE: "C3", FOUL_BRIDGE_PARK: "C3",
+  FOUL_LEAVE_C2: "C2", FOUL_TOUCH_GOLDEN: "C2", FOUL_QUAL_CROSS: "C2", FOUL_INVADE_ZONE: "C2", LEG2_DONE: "C2",
+  FOUL_DROP_PROJECT: "C3", FOUL_TERRAIN_LINE: "C3", FOUL_LEAVE_C3: "C3", FOUL_CROSS_SIDE: "C3", FOUL_BRIDGE_PARK: "C3", LEG3_DONE: "C3",
 };
 export const scoreGroup = (ruleKey: string): ScoreGroup =>
   GROUP_OF[ruleKey] ?? (ruleKey.startsWith("STAGE1_") ? "C1" : ruleKey.startsWith("STAGE2_") ? "C2" : ruleKey.startsWith("STAGE3_") ? "C3" : "CHUNG");
+
+// Mốc thời gian qua từng Chặng: thư ký bấm → lưu giây đã trôi, dùng so chỉ số phụ khi hòa
+export const LEG_MARKS = [
+  { leg: 1, key: "LEG1_DONE", label: "Chặng 1" },
+  { leg: 2, key: "LEG2_DONE", label: "Chặng 2" },
+  { leg: 3, key: "LEG3_DONE", label: "Chặng 3" },
+] as const;
+export const LEG_KEYS = LEG_MARKS.map((x) => x.key) as readonly string[];
+// Vòng chung kết có đủ 3 chặng; vòng bảng / vòng loại chỉ Chặng 1 và 2
+export const hasStage3 = (stage: string) => stage.trim().toLowerCase().includes("chung kết");
+// Giây đã trôi khi đội qua chặng (null nếu chưa bấm)
+export const legTime = (events: LiveEvent[], color: Color, key: string): number | null => {
+  const e = events.find((x) => x.team_color === color && x.event_type === key);
+  return e && e.match_timestamp_seconds != null ? e.match_timestamp_seconds : null;
+};
 
 // Vòng loại chỉ thi Chặng 1 + 2 Kiến thức; Chung kết không có lỗi "sang nửa sân" của vòng loại
 export const isQualifier = (stage: string) => stage.trim().toLowerCase() === "vòng loại";

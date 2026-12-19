@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, Loader2, Minus, MonitorPlay, Undo2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Flag, Loader2, Minus, MonitorPlay, Timer, Undo2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { countEv, evLabel, fmtClock, ruleApplies, SCORE_GROUPS, scoreGroup, SIDE_LABEL, useMatchLive, type Color } from "@/lib/match";
+import { countEv, evLabel, fmtClock, hasStage3, LEG_KEYS, LEG_MARKS, legTime, ruleApplies, SCORE_GROUPS, scoreGroup, SIDE_LABEL, useMatchLive, type Color } from "@/lib/match";
 import { MATCH_STATUS } from "@/lib/site";
 
 export type PadRule = { rule_key: string; rule_name: string; score_value: number; max_per_match: number | null };
@@ -53,8 +53,11 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
   const myEvents = data.events.filter((e) => e.team_color === side && e.event_type !== "FLIP").slice(0, 10);
   const used = (r: PadRule) => countEv(data.events, side, r.rule_key);
   const full = (r: PadRule) => r.max_per_match != null && used(r) >= r.max_per_match;
-  const visible = rules.filter((r) => showAll || ruleApplies(r.rule_key, m.stage));
-  const hidden = rules.length - rules.filter((r) => ruleApplies(r.rule_key, m.stage)).length;
+  const padRules = rules.filter((r) => !LEG_KEYS.includes(r.rule_key));
+  const visible = padRules.filter((r) => showAll || ruleApplies(r.rule_key, m.stage));
+  const hidden = padRules.length - padRules.filter((r) => ruleApplies(r.rule_key, m.stage)).length;
+  // Mốc thời gian các chặng: vòng bảng chỉ Chặng 1–2, chung kết có cả Chặng 3
+  const legs = LEG_MARKS.filter((x) => x.leg <= 2 || hasStage3(m.stage));
 
   return (
     <div className="min-h-screen bg-slate-950 pb-28 text-white">
@@ -86,6 +89,46 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
             <Link href={`/stage/${matchId}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold"><MonitorPlay className="h-4 w-4" /> Màn hình chiếu</Link>
           </span>
         </div>
+
+        <section className="rounded-2xl bg-mech-gold/10 p-3 ring-1 ring-mech-gold/40">
+          <h2 className="mb-2 flex items-center gap-2 px-1 text-xs font-bold uppercase tracking-wider text-mech-gold">
+            <Timer className="h-4 w-4" /> Mốc thời gian qua chặng
+            <span className="font-normal normal-case text-white/50">· chạm khi robot qua hết chặng, hệ thống tự lưu giờ (để so khi hòa)</span>
+          </h2>
+          <div className={`grid gap-2 ${legs.length >= 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
+            {legs.map((x) => {
+              const r = rules.find((rr) => rr.rule_key === x.key);
+              if (!r) return null;
+              const t = legTime(data.events, side, x.key);
+              const done = t != null;
+              const busyAdd = pending.has(`+${x.key}`);
+              return (
+                <div key={x.key} className="relative">
+                  <button
+                    disabled={!live || done || busyAdd}
+                    onClick={() => add(r)}
+                    className={`flex min-h-[72px] w-full flex-col justify-center gap-0.5 rounded-xl px-4 py-2 text-left font-bold transition active:scale-[0.98] disabled:active:scale-100 ${done ? "bg-emerald-600" : "bg-white/15"} ${!live && !done ? "opacity-40" : ""}`}
+                  >
+                    <span className="flex items-center gap-2 text-sm uppercase tracking-wide">
+                      {busyAdd ? <Loader2 className="h-4 w-4 animate-spin" /> : <Flag className="h-4 w-4" />} {x.label}
+                    </span>
+                    {done ? (
+                      <span className="font-display text-3xl tabular-nums leading-none">{fmtClock(t)}</span>
+                    ) : (
+                      <span className="text-xs font-normal text-white/70">{live ? "Chạm để lưu giờ qua chặng" : "Trận chưa chạy"}</span>
+                    )}
+                  </button>
+                  {done && live && (
+                    <button onClick={() => remove(r)} aria-label={`Hoàn tác mốc ${x.label}`}
+                      className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg bg-black/30 text-white transition active:scale-90">
+                      <Undo2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {SCORE_GROUPS.map((g) => {
