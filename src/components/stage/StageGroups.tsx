@@ -59,7 +59,7 @@ export default function StageGroups({ brand }: { brand: Brand }) {
     <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} title="Vòng bảng" icon={LayoutGrid} />
       <div className="mx-10 h-px bg-gradient-to-r from-transparent via-navy-600/30 to-transparent" />
-      <main className="grid min-h-0 flex-1 grid-cols-2 gap-5 px-8 py-5 xl:grid-cols-4">
+      <main className="grid min-h-0 flex-1 grid-cols-2 gap-6 px-8 py-5">
         {GROUPS.map((g) => <GroupCard key={g} title={g} rows={rowsOf(g)} />)}
       </main>
     </div>
@@ -73,7 +73,7 @@ function GroupCard({ title, rows }: { title: string; rows: Row[] }) {
       {rows.length === 0 ? (
         <p className="text-slate-400">Chưa có đội.</p>
       ) : (
-        <table className="w-full">
+        <table className="w-full table-fixed">
           <thead>
             <tr className="text-xs font-bold uppercase tracking-wider text-slate-400">
               <th className="w-6 pb-2 text-left">#</th>
@@ -90,9 +90,11 @@ function GroupCard({ title, rows }: { title: string; rows: Row[] }) {
               return (
                 <tr key={r.name} className={`border-t border-slate-100 ${i === 0 ? "bg-mech-gold/15" : i === 1 ? "bg-navy-600/10" : ""}`}>
                   <td className="py-2.5 text-lg font-display text-slate-400">{i + 1}</td>
-                  <td className="py-2.5">
-                    <span className={`truncate text-lg font-bold ${top ? "text-navy-600" : "text-navy"}`}>{r.name}</span>
-                    {top && <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${i === 0 ? "bg-mech-gold text-navy" : "bg-navy-600 text-white"}`}>{i === 0 ? "Nhất" : "Nhì"}</span>}
+                  <td className="py-2.5 pr-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className={`min-w-0 truncate text-lg font-bold ${top ? "text-navy-600" : "text-navy"}`}>{r.name}</span>
+                      {top && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${i === 0 ? "bg-mech-gold text-navy" : "bg-navy-600 text-white"}`}>{i === 0 ? "Nhất" : "Nhì"}</span>}
+                    </div>
                   </td>
                   <td className="py-2.5 text-center text-lg tabular-nums">{r.played}</td>
                   <td className="py-2.5 text-center text-lg tabular-nums text-slate-600">{r.won}-{r.drawn}-{r.lost}</td>
