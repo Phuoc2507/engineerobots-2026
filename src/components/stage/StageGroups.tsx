@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { TopBar } from "@/components/stage/TopBar";
 
 type Brand = { logo: string; siteName: string };
-type Sched = { stage: string | null; red_team: string | null; blue_team: string | null };
+type Sched = { stage: string | null; status: string; red_team: string | null; blue_team: string | null };
 type Standing = {
   stage: string; team_name: string; played: number; won: number; drawn: number; lost: number;
   points: number; score_for: number; score_against: number;
@@ -55,18 +55,24 @@ export default function StageGroups({ brand }: { brand: Brand }) {
     return rows;
   };
 
+  // Chỉ xếp Nhất/Nhì khi bảng đã đấu xong hết các trận
+  const doneOf = (g: string) => {
+    const ms = sched.filter((m) => m.stage === g);
+    return ms.length > 0 && ms.every((m) => m.status === "FINISHED");
+  };
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} title="Vòng bảng" icon={LayoutGrid} />
       <div className="mx-10 h-px bg-gradient-to-r from-transparent via-navy-600/30 to-transparent" />
       <main className="grid min-h-0 flex-1 grid-cols-2 gap-6 px-8 py-5">
-        {GROUPS.map((g) => <GroupCard key={g} title={g} rows={rowsOf(g)} />)}
+        {GROUPS.map((g) => <GroupCard key={g} title={g} rows={rowsOf(g)} done={doneOf(g)} />)}
       </main>
     </div>
   );
 }
 
-function GroupCard({ title, rows }: { title: string; rows: Row[] }) {
+function GroupCard({ title, rows, done }: { title: string; rows: Row[]; done: boolean }) {
   return (
     <section className="flex min-h-0 flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <h2 className="mb-3 font-display text-2xl uppercase tracking-wide text-navy">{title}</h2>
@@ -86,9 +92,9 @@ function GroupCard({ title, rows }: { title: string; rows: Row[] }) {
           </thead>
           <tbody>
             {rows.map((r, i) => {
-              const top = i < 2;
+              const top = done && i < 2;
               return (
-                <tr key={r.name} className={`border-t border-slate-100 ${i === 0 ? "bg-mech-gold/15" : i === 1 ? "bg-navy-600/10" : ""}`}>
+                <tr key={r.name} className={`border-t border-slate-100 ${top && i === 0 ? "bg-mech-gold/15" : top && i === 1 ? "bg-navy-600/10" : ""}`}>
                   <td className="py-2.5 text-lg font-display text-slate-400">{i + 1}</td>
                   <td className="py-2.5 pr-2">
                     <div className="flex min-w-0 items-center gap-2">
