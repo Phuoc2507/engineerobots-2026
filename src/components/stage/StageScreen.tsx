@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- ấn phẩm, logo do BTC tải lên kho ấn phẩm */
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CalendarX2, Expand, Images, Radio, Shrink, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -191,16 +192,11 @@ export function Slideshow({ images, seconds, full }: { images: string[]; seconds
 
 // Thanh điều khiển cho người vận hành (giữa cạnh dưới): hiện khi di chuột, tự ẩn sau 3 giây
 function ControlBar({ view, matchId }: { view: StageView; matchId?: string }) {
+  const router = useRouter();
   const [show, setShow] = useState(false);
   const [fs, setFs] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => {
-    const move = () => { setShow(true); clearTimeout(timer.current); timer.current = setTimeout(() => setShow(false), 3000); };
-    const onFs = () => setFs(!!document.fullscreenElement);
-    window.addEventListener("mousemove", move);
-    document.addEventListener("fullscreenchange", onFs);
-    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("fullscreenchange", onFs); clearTimeout(timer.current); };
-  }, []);
+  const reveal = () => { setShow(true); clearTimeout(timer.current); timer.current = setTimeout(() => setShow(false), 3000); };
   const base = matchId ? `/stage/${matchId}` : "/stage";
   const def: StageView = matchId ? "bangdiem" : "lich";
   const items: { v: StageView; label: string; icon: typeof Radio }[] = [
@@ -209,6 +205,30 @@ function ControlBar({ view, matchId }: { view: StageView; matchId?: string }) {
     { v: "nhanhdau", label: "Nhánh đấu", icon: Trophy },
     { v: "anpham", label: "Ấn phẩm", icon: Images },
   ];
+  const hrefFor = (v: StageView) => (v === def ? base : `${base}?view=${v}`);
+  useEffect(() => {
+    const onFs = () => setFs(!!document.fullscreenElement);
+    window.addEventListener("mousemove", reveal);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => { window.removeEventListener("mousemove", reveal); document.removeEventListener("fullscreenchange", onFs); clearTimeout(timer.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Phím mũi tên trái/phải: chuyển qua lại giữa các chế độ màn hình chiếu
+  useEffect(() => {
+    const order = items.map((x) => x.v);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const i = Math.max(0, order.indexOf(view));
+      reveal();
+      router.push(hrefFor(order[(i + dir + order.length) % order.length]));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, base, def, router]);
   return (
     <nav aria-label="Chế độ màn hình chiếu"
       className={`fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-xl bg-black/75 p-1 text-sm font-bold text-white shadow-xl backdrop-blur transition-opacity ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}>
