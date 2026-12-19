@@ -182,8 +182,7 @@ export function Slideshow({ images, seconds, full }: { images: string[]; seconds
     <div className={`${full ? "fixed inset-0 bg-white" : "absolute inset-0 bg-black/40"} overflow-hidden`}>
       {images.map((src, j) => (
         <div key={`${j}${src}`} className={`absolute inset-0 transition-opacity duration-1000 ${j === i % images.length ? "opacity-100" : "opacity-0"}`}>
-          <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
-          <img src={src} alt={`Ấn phẩm ${j + 1}`} className="relative h-full w-full object-contain" />
+          <img src={src} alt={`Ấn phẩm ${j + 1}`} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       ))}
     </div>
