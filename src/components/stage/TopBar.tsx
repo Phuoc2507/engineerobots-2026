@@ -17,8 +17,7 @@ export function TopBar({ brand, title, icon: Icon = CalendarClock }: { brand: { 
   return (
     <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-10 pb-4 pt-6">
       <div className="flex min-w-0 items-center gap-4">
-        {brand.logo && <img src={brand.logo} alt="Logo đơn vị tổ chức" className="h-14 w-auto shrink-0 object-contain" />}
-        <p className="truncate font-display text-3xl uppercase tracking-wide">{brand.siteName}</p>
+        {brand.logo && <img src={brand.logo} alt="Logo đơn vị tổ chức" className="h-16 w-auto shrink-0 object-contain" />}
       </div>
       {title ? (
         <h1 className="flex items-center gap-4 font-display text-6xl uppercase tracking-wide text-navy">
