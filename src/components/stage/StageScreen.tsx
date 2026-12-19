@@ -30,7 +30,7 @@ export const fmtStart = (s: string | null) => {
   return dayKey(d) === dayKey(new Date()) ? hm : `${hm} · ${d.toLocaleDateString("vi-VN", { timeZone: TZ, day: "2-digit", month: "2-digit" })}`;
 };
 const LIVE = ["RUNNING", "PAUSED", "READY"];
-const nextInfo = (r?: SchedRow) => (r ? { time: fmtStart(r.start_time), code: r.match_code ?? "", red: r.red_team ?? "Chờ xác định", blue: r.blue_team ?? "Chờ xác định" } : null);
+const nextInfo = (r?: SchedRow, time?: string) => (r ? { time: time ?? fmtStart(r.start_time), code: r.match_code ?? "", red: r.red_team ?? "Chờ xác định", blue: r.blue_team ?? "Chờ xác định" } : null);
 
 // Lịch trận công khai (get_schedule), làm mới mỗi 10 giây
 export function useSchedule() {
@@ -49,6 +49,34 @@ export function useSchedule() {
     .sort((a, b) => (LIVE.includes(b.status) ? 1 : 0) - (LIVE.includes(a.status) ? 1 : 0));
   const results = rows.filter((r) => r.status === "FINISHED").slice(-4).reverse();
   return { rows, upcoming, results };
+}
+
+// Đồng hồ nhịp lại định kỳ để màn hình tự tính lại giờ
+export function useNow(ms = 15000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+// Tự đôn giờ HIỂN THỊ (không ghi dữ liệu): trận chưa đá lùi theo trận đang chạy / thời điểm hiện tại,
+// giữ đúng khoảng cách giữa các trận; không bao giờ kéo sớm hơn giờ dự kiến.
+const REFLOW_SLOT_MS = 7 * 60 * 1000;
+export function reflowStarts(rows: SchedRow[], now: Date): Record<string, string> {
+  const out: Record<string, string> = {};
+  const pending = rows.filter((r) => r.start_time && r.status !== "FINISHED")
+    .sort((a, b) => +new Date(a.start_time as string) - +new Date(b.start_time as string));
+  let cursor = now.getTime();
+  for (let i = 0; i < pending.length; i++) {
+    const m = pending[i];
+    const planned = +new Date(m.start_time as string);
+    if (LIVE.includes(m.status)) { out[m.id] = m.start_time as string; continue; } // đang đá: giữ nguyên nhãn
+    const nextStart = pending[i + 1]?.start_time;
+    const slot = nextStart && +new Date(nextStart) > planned ? Math.min(+new Date(nextStart) - planned, 30 * 60 * 1000) : REFLOW_SLOT_MS;
+    const eta = Math.max(planned, cursor);
+    out[m.id] = new Date(eta).toISOString();
+    cursor = eta + slot;
+  }
+  return out;
 }
 
 // Màn hình chiếu sân khấu, 3 chế độ: Lịch thi đấu (mặc định) · Bảng điểm trận đang đấu · Ấn phẩm
@@ -89,7 +117,9 @@ function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; b
 
   const autoLive = LIVE.includes(rows.find((r) => r.id === autoId)?.status ?? "");
   const id = matchId ?? (!autoLive && prevId ? prevId : autoId);
-  const next = nextInfo(upcoming.find((r) => r.id !== id && !LIVE.includes(r.status)));
+  const adj = reflowStarts(upcoming, useNow());
+  const nextRow = upcoming.find((r) => r.id !== id && !LIVE.includes(r.status));
+  const next = nextInfo(nextRow, nextRow ? fmtStart(adj[nextRow.id] ?? nextRow.start_time) : undefined);
   const waiting = (
     <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
       <TopBar brand={brand} />
@@ -118,12 +148,12 @@ function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; b
   );
 }
 
-function MatchRow({ r, next, result }: { r: SchedRow; next?: boolean; result?: boolean }) {
+function MatchRow({ r, next, result, start }: { r: SchedRow; next?: boolean; result?: boolean; start?: string | null }) {
   const live = LIVE.includes(r.status);
   return (
     <li className={`rounded-2xl bg-white px-6 py-4 shadow-sm ring-1 ${live ? "shadow-lg shadow-mech-red/20 ring-2 ring-mech-red" : next ? "ring-2 ring-mech-gold" : "ring-slate-200"}`}>
       <div className="flex items-center justify-between gap-3 text-lg font-bold uppercase tracking-wider">
-        <span className="font-display text-2xl tabular-nums text-navy-600">{result ? r.match_code : fmtStart(r.start_time)}</span>
+        <span className="font-display text-2xl tabular-nums text-navy-600">{result ? r.match_code : fmtStart(start ?? r.start_time)}</span>
         <span className="text-slate-500">{result ? r.stage : `${r.match_code ?? ""}${r.stage ? ` · ${r.stage}` : ""}`}</span>
         {live ? <span className="inline-flex items-center gap-1.5 rounded-full bg-mech-red px-3 py-0.5 text-sm text-white"><Radio className="h-4 w-4" /> {MATCH_STATUS[r.status]}</span>
           : next ? <span className="rounded-full bg-mech-gold px-3 py-0.5 text-sm text-navy">Tiếp theo</span> : null}
@@ -139,6 +169,7 @@ function MatchRow({ r, next, result }: { r: SchedRow; next?: boolean; result?: b
 
 // Lịch thi đấu toàn màn hình: các trận sắp tới + kết quả gần nhất; chưa có trận thì hiện ấn phẩm
 export function ScheduleScreen({ s, brand, upcoming, results }: { s: StageContent; brand: Brand; upcoming: SchedRow[]; results: SchedRow[] }) {
+  const adj = reflowStarts(upcoming, useNow());
   const nextIdx = upcoming.findIndex((x) => !LIVE.includes(x.status));
   const list = upcoming.slice(0, Number(s.scheduleCount) || 8);
   const empty = !upcoming.length && !results.length;
@@ -156,7 +187,7 @@ export function ScheduleScreen({ s, brand, upcoming, results }: { s: StageConten
           {upcoming.length > 0 && (
             <section className="min-h-0 overflow-hidden">
               <ol className={`grid gap-4 ${results.length ? "" : "xl:grid-cols-2"}`}>
-                {list.map((r, i) => <MatchRow key={r.id} r={r} next={i === nextIdx} />)}
+                {list.map((r, i) => <MatchRow key={r.id} r={r} next={i === nextIdx} start={adj[r.id]} />)}
               </ol>
             </section>
           )}
