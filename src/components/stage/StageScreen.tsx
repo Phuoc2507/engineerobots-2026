@@ -4,16 +4,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CalendarClock, CalendarX2, Expand, Images, Radio, Shrink, Trophy } from "lucide-react";
+import { CalendarClock, CalendarX2, Expand, Images, LayoutGrid, Radio, Shrink, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { MATCH_STATUS } from "@/lib/site";
 import type { Content } from "@/lib/content";
 import StageBoard from "@/components/stage/StageBoard";
 import StageBracket from "@/components/stage/StageBracket";
+import StageGroups from "@/components/stage/StageGroups";
 import { TopBar } from "@/components/stage/TopBar";
 
 export type StageContent = Content["stage"];
-export type StageView = "lich" | "bangdiem" | "anpham" | "nhanhdau";
+export type StageView = "lich" | "bangdiem" | "anpham" | "nhanhdau" | "vongbang";
 export type SchedRow = {
   id: string; match_code: string | null; stage: string | null; status: string; start_time: string | null;
   red_team: string | null; blue_team: string | null; red_score: number; blue_score: number; winner: "RED" | "BLUE" | null;
@@ -59,6 +60,7 @@ export default function StageScreen({ s, brand, view, matchId }: { s: StageConte
       {view === "lich" ? <ScheduleScreen s={s} brand={brand} upcoming={upcoming} results={results} />
         : view === "anpham" ? <Slideshow images={slides.length ? slides : [s.poster]} seconds={Number(s.slideSeconds) || 10} full />
         : view === "nhanhdau" ? <StageBracket brand={brand} />
+        : view === "vongbang" ? <StageGroups brand={brand} />
         : <BoardScreen s={s} brand={brand} rows={rows} upcoming={upcoming} matchId={matchId} />}
       <ControlBar view={view} matchId={matchId} />
     </>
@@ -201,6 +203,7 @@ function ControlBar({ view, matchId }: { view: StageView; matchId?: string }) {
   const items: { v: StageView; label: string; icon: typeof Radio }[] = [
     { v: "lich", label: "Lịch thi đấu", icon: CalendarClock },
     { v: "bangdiem", label: "Bảng điểm", icon: Radio },
+    { v: "vongbang", label: "Vòng bảng", icon: LayoutGrid },
     { v: "nhanhdau", label: "Nhánh đấu", icon: Trophy },
     { v: "anpham", label: "Ấn phẩm", icon: Images },
   ];
