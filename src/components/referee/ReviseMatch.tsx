@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileSignature, Loader2, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, PenLine, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { fmtClock, ruleApplies, SCORE_GROUPS, scoreGroup, SIDE_LABEL, type Color } from "@/lib/match";
 import { eventName, REASON_TYPES, SIGNER_ROLES, type MinutesEvent } from "@/lib/minutes";
@@ -16,7 +16,8 @@ type Signer = { role: string; label: string; name: string; image: string | null 
 
 const COLORS: Color[] = ["RED", "BLUE"];
 
-// Lập biên bản trận: có thể chỉnh điểm (xóa sự kiện, thêm mục, điều chỉnh tay) hoặc giữ nguyên điểm để lưu hồ sơ; các bên ký trực tiếp trên màn hình
+// Lập biên bản trận: có thể chỉnh điểm (xóa sự kiện, thêm mục, điều chỉnh tay) hoặc giữ nguyên điểm để lưu hồ sơ.
+// Không bắt buộc ký trên màn hình: bản in ra đã có sẵn ô chữ ký để các bên ký tay; ký điện tử chỉ là tùy chọn.
 export default function ReviseMatch({ match, events, rules, myName, labels = {}, confirmReason = "" }: { match: ReviseInfo; events: MinutesEvent[]; rules: PadRule[]; myName: string; labels?: Record<string, string>; confirmReason?: string }) {
   const router = useRouter();
   const finished = match.status === "FINISHED";
@@ -29,6 +30,7 @@ export default function ReviseMatch({ match, events, rules, myName, labels = {},
   const [signers, setSigners] = useState<Signer[]>(
     SIGNER_ROLES.map((s) => ({ ...s, label: labels[s.role] || s.label, name: s.role === "HEAD_REFEREE" ? myName : "", image: null })),
   );
+  const [showSign, setShowSign] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -79,9 +81,7 @@ export default function ReviseMatch({ match, events, rules, myName, labels = {},
   const problems = [
     !reasonText && "ghi nội dung / lý do",
     confirming && changes > 0 && "chọn lý do khác vì đã có thay đổi điểm (hoặc bỏ các thay đổi)",
-    !signed.some((s) => s.role === "HEAD_REFEREE") && "chữ ký + họ tên Trọng tài chính",
-    signed.length < 2 && "tối thiểu 2 chữ ký",
-    signers.some((s) => s.image && !s.name.trim()) && "họ tên cho mọi chữ ký",
+    signers.some((s) => s.image && !s.name.trim()) && "họ tên cho mọi chữ ký đã ký",
   ].filter(Boolean) as string[];
 
   const submit = async () => {
@@ -193,29 +193,35 @@ export default function ReviseMatch({ match, events, rules, myName, labels = {},
       </section>
 
       <section className={card}>
-        <h2 className="font-display text-xl uppercase text-navy">3. Chữ ký các bên</h2>
-        <p className="mt-1 text-sm text-slate-600">Bắt buộc Trọng tài chính và tối thiểu 2 chữ ký. Ô nào không có người ký thì để trống. Ký bằng ngón tay hoặc bút trên máy tính bảng / điện thoại.</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {signers.map((s, i) => (
-            <div key={s.role} className="rounded-xl bg-ice p-3">
-              <p className="text-sm font-bold text-navy">{s.label}{s.role === "HEAD_REFEREE" && <span className="text-mech-red"> *</span>}</p>
-              <input value={s.name} onChange={(e) => setSigner(i, { name: e.target.value })} placeholder="Họ và tên" aria-label={`Họ tên ${s.label}`} className={`${input} mt-2`} maxLength={80} />
-              <div className="mt-2"><SignaturePad label={s.label} value={s.image} onChange={(image) => setSigner(i, { image })} /></div>
-            </div>
-          ))}
-        </div>
+        <h2 className="font-display text-xl uppercase text-navy">3. Chữ ký <span className="text-base normal-case text-slate-500">(không bắt buộc)</span></h2>
+        <p className="mt-1 text-sm text-slate-600">Không cần ký trên màn hình: lưu biên bản xong bấm In, bản in đã có sẵn các ô chữ ký để các bên ký tay. Chỉ ký ở đây nếu muốn lưu chữ ký điện tử vào biên bản.</p>
+        <button type="button" onClick={() => setShowSign(!showSign)} aria-expanded={showSign} className={`${btnGhost} mt-3`}>
+          <PenLine className="h-4 w-4" /> {showSign ? "Ẩn phần ký điện tử" : signed.length > 0 ? `Ký điện tử (${signed.length} chữ ký)` : "Ký điện tử trên màn hình"}
+          {showSign ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+        {showSign && (
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {signers.map((s, i) => (
+              <div key={s.role} className="rounded-xl bg-ice p-3">
+                <p className="text-sm font-bold text-navy">{s.label}</p>
+                <input value={s.name} onChange={(e) => setSigner(i, { name: e.target.value })} placeholder="Họ và tên" aria-label={`Họ tên ${s.label}`} className={`${input} mt-2`} maxLength={80} />
+                <div className="mt-2"><SignaturePad label={s.label} value={s.image} onChange={(image) => setSigner(i, { image })} /></div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <div className="sticky bottom-0 z-10 -mx-4 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-sm text-slate-600">
             {problems.length ? <>Còn thiếu: {problems.join(", ")}.</>
-              : changes > 0 ? <>Đỏ <b>{match.red_score} → {after.RED}</b> · Xanh <b>{match.blue_score} → {after.BLUE}</b> · {signed.length} chữ ký</>
-              : <>Giữ nguyên điểm: Đỏ <b>{match.red_score}</b> · Xanh <b>{match.blue_score}</b> · {signed.length} chữ ký</>}
+              : changes > 0 ? <>Đỏ <b>{match.red_score} → {after.RED}</b> · Xanh <b>{match.blue_score} → {after.BLUE}</b>{signed.length > 0 && <> · {signed.length} chữ ký điện tử</>}</>
+              : <>Giữ nguyên điểm: Đỏ <b>{match.red_score}</b> · Xanh <b>{match.blue_score}</b>{signed.length > 0 && <> · {signed.length} chữ ký điện tử</>}</>}
           </p>
           <button type="button" onClick={() => router.back()} className={btnGhost}><Trash2 className="h-4 w-4" /> Hủy</button>
           <button type="button" onClick={submit} disabled={busy || problems.length > 0} className={btnPrimary}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} {changes > 0 ? "Lưu biên bản & cập nhật điểm" : "Lưu biên bản"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {changes > 0 ? "Lưu biên bản & cập nhật điểm" : "Lưu biên bản"}
           </button>
         </div>
         <ErrorBox error={error} />

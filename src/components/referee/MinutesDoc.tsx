@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- chữ ký là ảnh data URL, logo có thể từ kho ấn phẩm */
 import type { Content } from "@/lib/content";
+import { SIGNER_ROLES } from "@/lib/minutes";
 
 type Tpl = Content["minutes"];
 export type MinutesRow = { act: string; side: string; item: string; points: string };
@@ -30,6 +31,9 @@ export default function MinutesDoc({ t, d }: { t: Tpl; d: MinutesData }) {
   const accent = { color: t.accent };
   const [rh1, ...rhRest] = t.rightHeader.split("\n").filter((l) => l.trim());
   const unchanged = d.rows.length === 0;
+  // Không ký điện tử: in sẵn đủ các ô chữ ký trống (đủ vai trò) để các bên ký tay trên giấy
+  const handSign = d.signatures.length === 0;
+  const signBlocks = handSign ? SIGNER_ROLES.map((r) => ({ role: r.role, name: "", image: "", signedAt: "" })) : d.signatures;
   return (
     <article
       className="mx-auto max-w-[210mm] bg-white px-[15mm] py-[12mm] leading-relaxed text-black shadow print:shadow-none"
@@ -98,12 +102,13 @@ export default function MinutesDoc({ t, d }: { t: Tpl; d: MinutesData }) {
       <section className="mt-6 break-inside-avoid">
         <p className="font-bold" style={accent}>{t.s4}</p>
         <div className={`mt-3 grid gap-4 text-center ${t.signColumns === "2" ? "grid-cols-2" : "grid-cols-3"}`}>
-          {d.signatures.map((s) => (
+          {signBlocks.map((s) => (
             <div key={s.role} className="break-inside-avoid">
               <p className="font-bold">{signerName(t, s.role)}</p>
-              {s.image ? <img src={s.image} alt={`Chữ ký ${s.name}`} className="mx-auto h-16 w-auto" /> : <div className="h-16" />}
+              {handSign && <p className="text-[0.8em] italic text-slate-500">(Ký, ghi rõ họ tên)</p>}
+              {s.image ? <img src={s.image} alt={`Chữ ký ${s.name}`} className="mx-auto h-16 w-auto" /> : <div className={handSign ? "h-24" : "h-16"} />}
               <p className="font-semibold">{s.name}</p>
-              {t.showSignTime && <p className="text-[0.85em] text-slate-500">{fmt(s.signedAt)}</p>}
+              {t.showSignTime && s.signedAt && <p className="text-[0.85em] text-slate-500">{fmt(s.signedAt)}</p>}
             </div>
           ))}
         </div>

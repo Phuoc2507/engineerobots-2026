@@ -8,7 +8,7 @@ export const REASON_TYPES: Record<string, string> = {
   OTHER: "Khác",
 };
 
-// HEAD_REFEREE bắt buộc ký; cần tối thiểu 2 chữ ký
+// Các bên có thể ký: chữ ký điện tử không bắt buộc (không ký thì bản in có sẵn ô để ký tay)
 export const SIGNER_ROLES: { role: string; label: string }[] = [
   { role: "HEAD_REFEREE", label: "Trọng tài chính" },
   { role: "SECRETARY_RED", label: "Thư ký phe Đỏ" },
