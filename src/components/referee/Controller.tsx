@@ -31,6 +31,8 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
   const p = { p_match: matchId };
   const big = "flex h-16 items-center justify-center gap-2 rounded-xl text-base font-bold transition active:scale-95 disabled:opacity-40";
   const spin = (k: string) => busy === k && <Loader2 className="h-5 w-5 animate-spin" />;
+  // Đội chưa qua kiểm tra kỹ thuật: chỉ cảnh báo + hỏi lại khi bắt đầu, không chặn
+  const noInspect = [!data.red?.inspection_passed && "đội Đỏ", !data.blue?.inspection_passed && "đội Xanh"].filter(Boolean) as string[];
   const name = (c: Color) => (c === "RED" ? `Đỏ (${data.red?.team_name ?? "—"})` : `Xanh (${data.blue?.team_name ?? "—"})`);
   // Chiến thắng tuyệt đối (thể lệ chính thức): đúng trình tự 2 Kiến thức + Cơ hội vàng → Cầu → Đường Thử thách → Đồ án → Đèn
   // Khớp head_declare_winner (0024): kiểm tra đủ sự kiện và thứ tự thời điểm ghi nhận
@@ -78,16 +80,16 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
           </div>
         </section>
 
-        {(!data.red?.inspection_passed || !data.blue?.inspection_passed) && m.status !== "FINISHED" && (
+        {noInspect.length > 0 && m.status !== "FINISHED" && (
           <p className="rounded-lg bg-mech-gold/20 p-3 text-sm text-mech-gold">
-            Lưu ý: {[!data.red?.inspection_passed && "đội Đỏ", !data.blue?.inspection_passed && "đội Xanh"].filter(Boolean).join(" và ")} chưa qua kiểm tra kỹ thuật.
+            Lưu ý: {noInspect.join(" và ")} chưa qua kiểm tra kỹ thuật (vẫn bắt đầu trận được, trọng tài quyết định theo thể lệ).
           </p>
         )}
         {error && <p role="alert" className="rounded-lg bg-mech-red/20 p-3 text-sm text-red-200">{error}</p>}
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {m.status === "SCHEDULED" && <button onClick={() => rpc("ready", "head_set_ready", p)} disabled={busy !== null} className={`${big} col-span-2 bg-navy-600 md:col-span-4`}>{spin("ready")} Gọi đội vào sân (Sẵn sàng)</button>}
-          {m.status === "READY" && <button onClick={() => rpc("start", "head_start", p)} disabled={busy !== null} className={`${big} col-span-2 bg-emerald-600 md:col-span-4`}>{spin("start") || <Play className="h-5 w-5" />} Bắt đầu trận</button>}
+          {m.status === "READY" && <button onClick={() => rpc("start", "head_start", p, noInspect.length ? `${noInspect.join(" và ")} chưa qua kiểm tra kỹ thuật. Vẫn bắt đầu trận?` : undefined)} disabled={busy !== null} className={`${big} col-span-2 bg-emerald-600 md:col-span-4`}>{spin("start") || <Play className="h-5 w-5" />} Bắt đầu trận</button>}
           {m.status === "RUNNING" && <button onClick={() => rpc("pause", "head_pause", p)} disabled={busy !== null} className={`${big} col-span-2 bg-mech-gold text-navy`}>{spin("pause") || <Pause className="h-5 w-5" />} Dừng khẩn cấp</button>}
           {m.status === "PAUSED" && <button onClick={() => rpc("resume", "head_resume", p)} disabled={busy !== null} className={`${big} col-span-2 bg-emerald-600`}>{spin("resume") || <Play className="h-5 w-5" />} Tiếp tục</button>}
           {(m.status === "RUNNING" || m.status === "PAUSED") && (
