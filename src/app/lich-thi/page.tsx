@@ -63,7 +63,7 @@ export default async function SchedulePage() {
   const standingStages = Array.from(new Set(standings.map((r) => r.stage)));
   // Thứ tự hiển thị: 4 bảng trước, rồi Vòng chung kết xếp hạng, rồi các vòng khác
   const STAGE_ORDER = ["Bảng A", "Bảng B", "Bảng C", "Bảng D", "Vòng chung kết xếp hạng"];
-  const KO_ORDER = ["TK1", "TK2", "TK3", "TK4", "BK1", "BK2", "CK", "H3"];
+  const KO_ORDER = ["TK1", "TK2", "TK3", "TK4", "BK1", "BK2", "CK", "CK2", "CK3", "H3"];
   const orderStage = (s: string) => { const i = STAGE_ORDER.indexOf(s); return i < 0 ? 99 : i; };
   const stages = Array.from(new Set(matches.map((m) => m.stage))).sort((a, b) => orderStage(a) - orderStage(b) || a.localeCompare(b, "vi"));
   const inStage = (stage: string) => {

@@ -159,6 +159,7 @@ function Card({ r, champion }: { r: Resolved; champion?: boolean }) {
       <SlotRow slot={r.red} champion={champion} finished={finished} />
       <div className="mx-2 border-t border-slate-100" />
       <SlotRow slot={r.blue} champion={champion} finished={finished} />
+      {r.note && <p className="px-2 pb-1 pt-1 text-center text-[11px] font-semibold text-slate-500">{r.note}</p>}
     </div>
   );
 }
