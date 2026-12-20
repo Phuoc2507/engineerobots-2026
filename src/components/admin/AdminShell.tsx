@@ -11,6 +11,7 @@ const TABS = [
   { href: "/admin", label: "Tổng quan", roles: ["BTC"] },
   { href: "/admin/teams", label: "Đội thi", roles: ["BTC"] },
   { href: "/admin/matches", label: "Trận đấu", roles: ["BTC"] },
+  { href: "/admin/gia-lap", label: "Giả lập chung kết", roles: ["BTC"] },
   { href: "/admin/draw", label: "Bốc thăm", roles: ["BTC"] },
   { href: "/referee", label: "Điều khiển & nhập điểm", roles: ["BTC", "HEAD_REFEREE", "REFEREE", "SECRETARY"] },
   { href: "/referee/minutes", label: "Biên bản", roles: ["BTC", "HEAD_REFEREE"] },

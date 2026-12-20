@@ -3,6 +3,7 @@ import { Anton, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { getContent } from "@/lib/content-server";
 import { themeCss } from "@/lib/content";
+import SimBanner from "@/components/SimBanner";
 
 const display = Anton({
   subsets: ["latin", "vietnamese"],
@@ -36,7 +37,7 @@ export default async function RootLayout({
   return (
     <html lang="vi">
       <head>{css ? <style id="theme-colors" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
-      <body className={`${display.variable} ${sans.variable}`}>{children}</body>
+      <body className={`${display.variable} ${sans.variable}`}>{children}<SimBanner /></body>
     </html>
   );
 }
