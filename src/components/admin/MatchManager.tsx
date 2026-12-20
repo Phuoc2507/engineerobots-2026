@@ -24,6 +24,65 @@ type Form = { id: string | null; code: string; stage: string; red: string; blue:
 const durationFor = (stage: string) => (stage === "Vòng loại" ? 180 : 300);
 const EMPTY: Form = { id: null, code: "", stage: "Vòng loại", red: "", blue: "", start: "", duration: 180 };
 
+const KO_STAGE = "Vòng chung kết xếp hạng";
+const KO_ORDER = ["TK1", "TK2", "TK3", "TK4", "BK1", "BK2", "CK", "CK2", "CK3", "H3"];
+
+// Sau bốc thăm màu sân: BTC gõ tên đội vào ô Đỏ/Xanh của từng trận chung kết chưa đấu rồi bấm Lưu (hoặc Đổi màu)
+function KoDraw({ matches, teams }: { matches: AdminMatch[]; teams: TeamOption[] }) {
+  const { busy, error, call } = useRpc();
+  const nameOf = (id: string | null) => teams.find((t) => t.id === id)?.team_name ?? "";
+  const rows = matches
+    .filter((m) => m.stage === KO_STAGE && (m.status === "SCHEDULED" || m.status === "READY"))
+    .sort((a, b) => KO_ORDER.indexOf(a.match_code ?? "") - KO_ORDER.indexOf(b.match_code ?? ""));
+  const [edit, setEdit] = useState<Record<string, { red: string; blue: string }>>({});
+  const [msg, setMsg] = useState<Record<string, string>>({});
+  if (rows.length === 0) return null;
+
+  const val = (m: AdminMatch) => edit[m.id] ?? { red: nameOf(m.red_team_id), blue: nameOf(m.blue_team_id) };
+  const find = (n: string) => teams.find((t) => t.team_name.trim().toLowerCase() === n.trim().toLowerCase());
+
+  const save = async (m: AdminMatch, v: { red: string; blue: string }) => {
+    const red = v.red.trim() ? find(v.red) : null;
+    const blue = v.blue.trim() ? find(v.blue) : null;
+    if (v.red.trim() && !red) return setMsg((s) => ({ ...s, [m.id]: `Không có đội “${v.red.trim()}”. Chọn đúng tên trong gợi ý.` }));
+    if (v.blue.trim() && !blue) return setMsg((s) => ({ ...s, [m.id]: `Không có đội “${v.blue.trim()}”. Chọn đúng tên trong gợi ý.` }));
+    if (red && blue && red.id === blue.id) return setMsg((s) => ({ ...s, [m.id]: "Hai bên là cùng một đội." }));
+    const r = await call(`ko-${m.id}`, "admin_upsert_match", {
+      p_id: m.id, p_code: m.match_code ?? "", p_stage: m.stage, p_red: red?.id ?? null, p_blue: blue?.id ?? null,
+      p_start: m.start_time, p_duration: m.duration_seconds,
+    });
+    setMsg((s) => ({ ...s, [m.id]: r.error ? "" : "Đã lưu." }));
+    if (!r.error) setEdit((s) => { const n = { ...s }; delete n[m.id]; return n; });
+  };
+
+  return (
+    <section className={card}>
+      <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-mech-red">Bốc thăm màu sân · Vòng chung kết</h2>
+      <p className="mt-2 text-sm text-slate-600">
+        Gõ tên đội vào ô Đỏ hoặc Xanh (chọn từ gợi ý) rồi bấm <b>Lưu</b>, hoặc bấm <b>Đổi màu</b> để đảo hai bên. Chỉ áp dụng cho trận chưa bắt đầu. Ván 2, 3 của Chung kết tự đổi màu theo ván 1.
+      </p>
+      <datalist id="ko-teams">{teams.map((t) => <option key={t.id} value={t.team_name} />)}</datalist>
+      <ul className="mt-3 divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
+        {rows.map((m) => {
+          const v = val(m);
+          const key = `ko-${m.id}`;
+          return (
+            <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <span className="w-16 font-display text-lg text-navy">{m.match_code}</span>
+              <input list="ko-teams" value={v.red} onChange={(e) => setEdit((s) => ({ ...s, [m.id]: { ...v, red: e.target.value } }))} placeholder="Đội Đỏ" aria-label={`Đội Đỏ trận ${m.match_code}`} className={`${input} min-w-[11rem] flex-1 border-team-red/40`} />
+              <button type="button" onClick={() => { const s = { red: v.blue, blue: v.red }; setEdit((e) => ({ ...e, [m.id]: s })); save(m, s); }} disabled={busy !== null || (!v.red && !v.blue)} className={`${btnGhost} h-9 px-3`} title="Đổi bên Đỏ và Xanh rồi lưu"><ArrowLeftRight className="h-4 w-4" /> Đổi màu</button>
+              <input list="ko-teams" value={v.blue} onChange={(e) => setEdit((s) => ({ ...s, [m.id]: { ...v, blue: e.target.value } }))} placeholder="Đội Xanh" aria-label={`Đội Xanh trận ${m.match_code}`} className={`${input} min-w-[11rem] flex-1 border-team-blue/40`} />
+              <button type="button" onClick={() => save(m, v)} disabled={busy !== null || !edit[m.id]} className={`${btnPrimary} h-9 px-4`}>{busy === key && <Loader2 className="h-4 w-4 animate-spin" />} Lưu</button>
+              {msg[m.id] && <span className="w-full text-xs font-semibold text-navy-600">{msg[m.id]}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <ErrorBox error={error} />
+    </section>
+  );
+}
+
 export default function MatchManager({ matches, teams }: { matches: AdminMatch[]; teams: TeamOption[] }) {
   const { busy, error, call } = useRpc();
   const [form, setForm] = useState<Form | null>(null);
@@ -81,6 +140,8 @@ export default function MatchManager({ matches, teams }: { matches: AdminMatch[]
         {teams.length < 2 && <p className="self-center text-sm text-slate-500">Cần ít nhất 2 đội đã duyệt để xếp trận đối kháng.</p>}
       </div>
       {note && <p className="-mt-2 text-sm font-semibold text-navy-600">{note}</p>}
+
+      <KoDraw matches={matches} teams={teams} />
 
       {form && (
         <section className={card}>
