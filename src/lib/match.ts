@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export type Color = "RED" | "BLUE";
-export type LiveTeam = { id: string; team_name: string; logo_url: string | null; inspection_passed: boolean } | null;
+export type LiveTeam = { id: string; team_name: string; robot_name?: string | null; logo_url: string | null; inspection_passed: boolean } | null;
 export type LiveEvent = {
   id: string; team_color: Color; event_type: string; point_value: number; target_point_index: number | null;
   match_timestamp_seconds: number | null; notes: string | null; created_at: string; rule_name: string | null;
@@ -57,16 +57,30 @@ export function useMatchLive(matchId: string | null) {
 
   let remaining = 0;
   let timeoutLeft = 0;
+  let countdown = 0;
   if (data) {
     const elapsed = (Date.now() - fetchedAt.current) / 1000;
-    remaining = data.match.status === "RUNNING" ? Math.max(0, data.match.live_remaining - elapsed) : data.match.live_remaining;
+    // Đếm ngược xuất phát: server đặt clock_started_at lùi về sau vài giây; đồng hồ trận chỉ chạy khi đếm xong
+    const startAt = data.match.status === "RUNNING" && data.match.clock_started_at ? new Date(data.match.clock_started_at).getTime() : null;
+    const cdAtFetch = startAt ? Math.max(0, (startAt - new Date(data.server_now).getTime()) / 1000) : 0;
+    countdown = Math.max(0, cdAtFetch - elapsed);
+    const running = Math.max(0, elapsed - cdAtFetch);
+    remaining = data.match.status === "RUNNING" ? Math.max(0, data.match.live_remaining - running) : data.match.live_remaining;
     if (data.match.timeout_until) {
       const serverNow = new Date(data.server_now).getTime() + (Date.now() - fetchedAt.current);
       timeoutLeft = Math.max(0, (new Date(data.match.timeout_until).getTime() - serverNow) / 1000);
     }
   }
-  return { data, missing, remaining, timeoutLeft, refresh };
+  return { data, missing, remaining, timeoutLeft, countdown, refresh };
 }
+
+// Số giây đếm ngược trước mỗi trận (khớp head_start ở migration 0044)
+export const START_COUNTDOWN_SECONDS = 5;
+
+// Vừa hết đếm ngược: trong ~1,5 giây đầu của trận mới (chưa tạm dừng lần nào) thì nháy "Bắt đầu!"
+export const startFlash = (m: LiveMatch["match"], remaining: number, countdown: number) =>
+  m.status === "RUNNING" && countdown <= 0 && !!m.clock_started_at
+  && m.remaining_seconds === m.duration_seconds && m.duration_seconds - remaining < 1.5;
 
 // Tên cứ điểm của thể lệ cũ (24/10) — chỉ để hiển thị sự kiện FLIP trong dữ liệu trận cũ
 const POINT_NAMES: Record<number, string> = { 1: "Năng động", 2: "Sáng tạo", 3: "Hội nhập", 4: "Bền vững", 5: "Cứ điểm Vinh quang" };

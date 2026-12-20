@@ -14,7 +14,7 @@ type Toast = { text: string; ok: boolean; undoKey?: string };
 // Bàn nhập điểm của thư ký (mỗi thư ký 1 phe): các ô xếp theo chặng như trọng tài sân báo,
 // chạm ô = ghi 1 lần, nút "−" ở góc = xóa lần ghi gần nhất của đúng mục đó
 export default function ScoringPad({ matchId, side, rules }: { matchId: string; side: Color; rules: PadRule[] }) {
-  const { data, missing, remaining, refresh } = useMatchLive(matchId);
+  const { data, missing, remaining, countdown, refresh } = useMatchLive(matchId);
   const [pending, setPending] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<Toast | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -23,6 +23,8 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
   const red = side === "RED";
   const accent = red ? "bg-team-red" : "bg-team-blue";
   const live = !!data && (data.match.status === "RUNNING" || data.match.status === "PAUSED");
+  const counting = live && countdown > 0; // 5 giây đếm ngược xuất phát: robot chưa chạy nên chưa cho ghi điểm
+  const canScore = live && !counting;
 
   const flash = (t: Toast) => {
     setToast(t);
@@ -80,6 +82,7 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="rounded-md bg-white/10 px-3 py-1.5 font-display text-xl tabular-nums sm:hidden">{fmtClock(remaining)}</span>
           {!live && <p className="flex-1 rounded-lg bg-mech-gold/20 px-3 py-2 text-mech-gold">Trận chưa bắt đầu hoặc đã kết thúc: các ô nhập điểm đang khóa. Sửa điểm sau trận do trọng tài chính lập biên bản.</p>}
+          {counting && <p role="status" className="flex-1 animate-pulse rounded-lg bg-emerald-600 px-3 py-2 text-center font-display text-2xl uppercase">Xuất phát sau {Math.ceil(countdown)}…</p>}
           <span className="ml-auto flex flex-wrap gap-2">
             {hidden > 0 && (
               <button onClick={() => setShowAll(!showAll)} className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold">
@@ -105,7 +108,7 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
               return (
                 <div key={x.key} className="relative">
                   <button
-                    disabled={!live || done || busyAdd}
+                    disabled={!canScore || done || busyAdd}
                     onClick={() => add(r)}
                     className={`flex min-h-[72px] w-full flex-col justify-center gap-0.5 rounded-xl px-4 py-2 text-left font-bold transition active:scale-[0.98] disabled:active:scale-100 ${done ? "bg-emerald-600" : "bg-white/15"} ${!live && !done ? "opacity-40" : ""}`}
                   >
@@ -146,7 +149,7 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
                     return (
                       <div key={r.rule_key} className="relative">
                         <button
-                          disabled={!live || busyAdd || full(r)}
+                          disabled={!canScore || busyAdd || full(r)}
                           onClick={() => {
                             if (r.rule_key === "WARNING" && !window.confirm("Ghi cảnh cáo hành vi? Tái phạm sau 1 cảnh cáo sẽ bị truất quyền thi đấu.")) return;
                             add(r);

@@ -9,7 +9,7 @@ import { MATCH_STATUS } from "@/lib/site";
 
 // Trọng tài chính: điều khiển đồng hồ, Chiến thắng tuyệt đối, xử thắng, chỉnh điểm thủ công, kết thúc trận (thể lệ 2026: không có timeout kỹ thuật)
 export default function Controller({ matchId, canReset }: { matchId: string; canReset: boolean }) {
-  const { data, missing, remaining, refresh } = useMatchLive(matchId);
+  const { data, missing, remaining, countdown, refresh } = useMatchLive(matchId);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [adj, setAdj] = useState<{ color: Color; delta: number; notes: string }>({ color: "RED", delta: 0, notes: "" });
@@ -66,7 +66,9 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
             <p className="font-display text-6xl tabular-nums text-team-red">{m.red_score}</p>
           </div>
           <div className="text-center">
-            <p className="text-xs font-bold uppercase text-white/50">{MATCH_STATUS[m.status] ?? m.status}</p>
+            <p className={`text-xs font-bold uppercase ${countdown > 0 ? "animate-pulse text-emerald-300" : "text-white/50"}`}>
+              {countdown > 0 ? `Xuất phát sau ${Math.ceil(countdown)}…` : MATCH_STATUS[m.status] ?? m.status}
+            </p>
             <p className={`font-display text-6xl tabular-nums ${remaining <= 30 && m.status === "RUNNING" ? "text-mech-red" : ""}`}>{fmtClock(remaining)}</p>
           </div>
           <div className="text-right">

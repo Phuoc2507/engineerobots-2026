@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { beep, evLabel, fmtClock, foulList, groupTotals, useMatchLive } from "@/lib/match";
+import { beep, evLabel, fmtClock, foulList, groupTotals, startFlash, useMatchLive } from "@/lib/match";
 import { MATCH_STATUS, SITE } from "@/lib/site";
+import CountdownOverlay from "@/components/stage/CountdownOverlay";
 
 // Bảng tỉ số trực tiếp: "stage" = màn hình LED/máy chiếu, "obs" = lớp phủ nền trong suốt cho livestream
 export type IdleText = { idleTitle: string; idleText: string };
@@ -15,9 +16,10 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
   matchId: string | null; variant?: "stage" | "obs"; idle?: IdleText; siteName?: string; logo?: string;
   idleView?: ReactNode; autoIdleSeconds?: number; next?: NextMatch | null; nextLabel?: string;
 }) {
-  const { data, missing, remaining } = useMatchLive(matchId);
+  const { data, missing, remaining, countdown } = useMatchLive(matchId);
   const [sound, setSound] = useState(false);
   const lastBeep = useRef(-1);
+  const lastCd = useRef(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (autoIdleSeconds === undefined) return;
@@ -34,6 +36,16 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
     if (s <= 10 && s > 0) beep(880, 120);
     if (s === 0) beep(440, 900);
   }, [remaining, sound, data?.match.status]);
+
+  // Bíp mỗi giây khi đếm ngược xuất phát, bíp dài khi bắt đầu
+  useEffect(() => {
+    const n = Math.ceil(countdown);
+    if (sound) {
+      if (n > 0 && n !== lastCd.current) beep(660, 150);
+      if (n === 0 && lastCd.current > 0) beep(1040, 700);
+    }
+    lastCd.current = n;
+  }, [countdown, sound]);
 
   if (!matchId || missing) return variant === "stage" && idleView ? <>{idleView}</> : <Idle obs={variant === "obs"} idle={idle} />;
   if (!data) return variant === "stage" && idleView ? <>{idleView}</> : null;
@@ -69,6 +81,7 @@ export default function StageBoard({ matchId, variant = "stage", idle, siteName,
 
   return (
     <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-white via-ice to-fmes/20 text-navy">
+      <CountdownOverlay countdown={countdown} go={startFlash(m, remaining, countdown)} code={m.match_code} red={data.red?.team_name} blue={data.blue?.team_name} />
       <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-4">
         <div className="flex min-w-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
