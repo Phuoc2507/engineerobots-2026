@@ -4,7 +4,7 @@ import { getContent } from "@/lib/content-server";
 
 export const metadata: Metadata = { title: "Màn hình sân khấu" };
 
-const VIEWS: StageView[] = ["lich", "bangdiem", "tran", "anpham", "nhanhdau", "vongbang"];
+const VIEWS: StageView[] = ["lich", "bangdiem", "anpham", "nhanhdau", "vongbang"];
 
 export default async function StageMatchPage({ params, searchParams }: { params: { matchId: string }; searchParams: { view?: string } }) {
   const c = await getContent();
