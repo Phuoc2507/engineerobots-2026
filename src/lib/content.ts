@@ -242,8 +242,8 @@ export const DEFAULT_CONTENT = {
   stage: {
     idleTitle: SITE.name,
     idleText: "Trận đấu sẽ bắt đầu trong ít phút",
-    poster: "/images/an-pham/kv-ngang.webp",
-    slides: [{ image: "/images/an-pham/kv-ngang.webp" }],
+    poster: "/images/an-pham/fme-journey-2026.jpg",
+    slides: [{ image: "/images/an-pham/fme-journey-2026.jpg" }],
     slideSeconds: "10",
     scheduleTitle: "Lịch thi đấu",
     scheduleEmpty: "Chưa có trận nào sắp diễn ra",
