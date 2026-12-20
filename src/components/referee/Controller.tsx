@@ -143,7 +143,7 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
               {spin(`coin${c}`) || <Coins className="h-5 w-5" />} {c === "RED" ? "Đỏ" : "Xanh"} thắng đồng xu
             </button>
           ))}
-          {m.status !== "SCHEDULED" && m.status !== "READY" && (["RED", "BLUE"] as Color[]).filter((c) => warn[c === "RED" ? "BLUE" : "RED"] >= 3 && m.winner !== c).map((c) => (
+          {m.status !== "SCHEDULED" && m.status !== "READY" && (["RED", "BLUE"] as Color[]).filter((c) => warn[c === "RED" ? "BLUE" : "RED"] >= 2 && m.winner !== c).map((c) => (
             <button key={`ff${c}`} onClick={() => rpc(`ff${c}`, "head_declare_winner", { ...p, p_color: c, p_kind: "FORFEIT" }, `Đối thủ tái phạm sau cảnh cáo / bị truất quyền. Xử phe ${name(c)} thắng?`)}
               disabled={busy !== null} className={`${big} col-span-2 bg-mech-gold text-navy md:col-span-4`}>
               {spin(`ff${c}`)} Xử thắng cho {c === "RED" ? "Đỏ" : "Xanh"} (đối thủ bị truất quyền)
