@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, ShieldCheck, ShieldX, Timer, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, ShieldCheck, ShieldX, Timer, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { countEv, evLabel, fmtClock, hasStage3, LEG_MARKS, legTime, STAGE3_STEPS, useMatchLive, type Color } from "@/lib/match";
 import { MATCH_STATUS } from "@/lib/site";
@@ -110,6 +110,17 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
                 );
               })}
             </div>
+          </section>
+        )}
+        {(m.status === "SCHEDULED" || m.status === "READY") && data.red && data.blue && (
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white/5 px-4 py-3 text-sm">
+            <p className="text-white/70">Bốc thăm màu sân xong mà đội đang ở sai bên? Đổi ngay tại đây, chỉ làm được trước khi bắt đầu trận.</p>
+            <button
+              onClick={() => rpc("swap", "head_swap_colors", p, `Đổi màu: ${data.blue?.team_name} sang bên ĐỎ, ${data.red?.team_name} sang bên XANH?`)}
+              disabled={busy !== null}
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-white/10 px-4 text-sm font-bold hover:bg-white/20 disabled:opacity-40">
+              {busy === "swap" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowLeftRight className="h-4 w-4" />} Đổi màu Đỏ ↔ Xanh
+            </button>
           </section>
         )}
         {error && <p role="alert" className="rounded-lg bg-mech-red/20 p-3 text-sm text-red-200">{error}</p>}
