@@ -89,7 +89,7 @@ export default function ScoringPad({ matchId, side, rules }: { matchId: string; 
                 {showAll ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showAll ? "Chỉ hiện mục của vòng này" : `Hiện thêm ${hidden} mục không dùng ở ${m.stage}`}
               </button>
             )}
-            <Link href={`/stage/${matchId}`} target="_blank" className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold"><MonitorPlay className="h-4 w-4" /> Màn hình chiếu</Link>
+            <Link href="/stage?view=bangdiem" target="_blank" className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold"><MonitorPlay className="h-4 w-4" /> Màn hình chiếu</Link>
           </span>
         </div>
 

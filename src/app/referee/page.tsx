@@ -53,7 +53,7 @@ export default async function RefereeHome() {
                   {isHead(staff) && m.status !== "SCHEDULED" && m.status !== "READY" && (
                     <Link href={`/referee/revise/${m.id}`} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-navy"><FileSignature className="h-3.5 w-3.5" /> Lập biên bản</Link>
                   )}
-                  <Link href={`/stage/${m.id}`} target="_blank" className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-navy"><MonitorPlay className="h-3.5 w-3.5" /> Màn hình chiếu</Link>
+                  <Link href="/stage?view=bangdiem" target="_blank" className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-navy"><MonitorPlay className="h-3.5 w-3.5" /> Màn hình chiếu</Link>
                 </span>
               </li>
             ))}

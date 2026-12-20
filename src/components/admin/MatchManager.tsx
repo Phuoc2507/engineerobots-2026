@@ -143,7 +143,7 @@ export default function MatchManager({ matches, teams }: { matches: AdminMatch[]
                 </span>
                 <span className="flex flex-wrap gap-1.5">
                   <Link href={`/referee/controller/${m.id}`} className={`${btnGhost} h-9 px-3`} title="Bảng điều khiển trọng tài chính"><Gamepad2 className="h-4 w-4" /> Điều khiển</Link>
-                  <Link href={`/stage/${m.id}`} target="_blank" className={`${btnGhost} h-9 px-3`} title="Mở màn hình sân khấu"><MonitorPlay className="h-4 w-4" /></Link>
+                  <Link href="/stage?view=bangdiem" target="_blank" className={`${btnGhost} h-9 px-3`} title="Mở màn hình sân khấu (tự theo trận đang diễn ra)"><MonitorPlay className="h-4 w-4" /></Link>
                   {pending(m) && (
                     <>
                       {swap && swap !== m.id ? (

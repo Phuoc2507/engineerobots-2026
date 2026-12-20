@@ -535,7 +535,7 @@ export const CONTENT_SECTIONS: Section[] = [
     ],
   },
   {
-    key: "stage", group: "Các trang", title: "Màn hình chiếu", where: "Màn hình chiếu sân khấu (/stage)", desc: "3 chế độ: Lịch thi đấu (mặc định khi mở /stage), Bảng điểm trận đang đấu, Ấn phẩm. Trên máy chiếu di chuột để hiện thanh nút chuyển chế độ / toàn màn hình ở cạnh dưới. Bộ logo góc trên trái lấy từ mục Logo & ấn phẩm nhận diện.",
+    key: "stage", group: "Các trang", title: "Màn hình chiếu", where: "Màn hình chiếu sân khấu (/stage)", desc: "Các chế độ: Lịch thi đấu (mặc định khi mở /stage), Trận đấu (giới thiệu đội), Bảng điểm, Vòng bảng, Nhánh đấu, Ấn phẩm; các nút \"Màn hình chiếu\" ở trang quản lý / trọng tài mở thẳng Bảng điểm và tự theo trận đang diễn ra, không cần mở lại cho từng trận. Trước mỗi trận có đếm ngược 5 giây. Trên máy chiếu di chuột để hiện thanh nút chuyển chế độ / toàn màn hình ở cạnh dưới. Bộ logo góc trên trái lấy từ mục Logo & ấn phẩm nhận diện.",
     fields: [
       { k: "scheduleTitle", label: "Lịch thi đấu · Tiêu đề giữa màn hình", type: "text" },
       { k: "scheduleCount", label: "Lịch thi đấu · Số trận sắp tới hiển thị", type: "select", options: ["4", "6", "8", "10", "12"].map((v) => ({ value: v, label: `${v} trận` })) },

@@ -54,7 +54,7 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
         <div className="mx-auto flex max-w-4xl items-center gap-3">
           <Link href="/referee" aria-label="Danh sách trận"><ArrowLeft className="h-5 w-5" /></Link>
           <p className="flex-1 font-display text-lg uppercase">Bàn điều khiển · {m.match_code} <span className="text-sm normal-case text-white/60">({m.stage})</span></p>
-          <Link href={`/stage/${matchId}`} target="_blank" className="inline-flex items-center gap-1 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold"><MonitorPlay className="h-4 w-4" /> Màn hình chiếu</Link>
+          <Link href="/stage?view=bangdiem" target="_blank" className="inline-flex items-center gap-1 rounded-md bg-white/10 px-3 py-1.5 text-xs font-bold"><MonitorPlay className="h-4 w-4" /> Màn hình chiếu</Link>
         </div>
       </header>
 
