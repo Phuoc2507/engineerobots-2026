@@ -22,3 +22,11 @@ export function savePick(category: string, teamId: string): Record<string, strin
   try { localStorage.setItem(PICKS, JSON.stringify(next)); } catch { /* bỏ qua */ }
   return next;
 }
+
+// Dòng thông báo trạng thái cổng bình chọn cho khán giả (giờ Việt Nam)
+export function votingNotice(open: boolean, closeAt: string | null): string {
+  const hm = closeAt ? new Date(closeAt).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }) : "";
+  if (open) return hm ? `Bình chọn mở đến ${hm} hôm nay.` : "";
+  if (closeAt && Date.now() >= +new Date(closeAt)) return `Cổng bình chọn đã đóng lúc ${hm}. Cảm ơn bạn đã tham gia!`;
+  return "Cổng bình chọn chưa mở — BTC sẽ mở vào ngày thi đấu.";
+}

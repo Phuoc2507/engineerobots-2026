@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { VOTE_CATEGORIES } from "@/lib/site";
-import { readPicks, savePick, voterId } from "@/lib/voter";
+import { readPicks, savePick, voterId, votingNotice } from "@/lib/voter";
 
 export type PublicTeam = { id: string; team_name: string; robot_name?: string | null; logo_url: string | null; major: string };
 
-export default function VoteBoard({ teams, open }: { teams: PublicTeam[]; open: boolean }) {
+export default function VoteBoard({ teams, open, closeAt = null }: { teams: PublicTeam[]; open: boolean; closeAt?: string | null }) {
+  const notice = votingNotice(open, closeAt);
   const [cat, setCat] = useState(VOTE_CATEGORIES[0].key);
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export default function VoteBoard({ teams, open }: { teams: PublicTeam[]; open: 
 
   return (
     <div>
-      {!open && <p className="mb-5 rounded-lg bg-mech-gold/15 p-4 text-center text-sm font-semibold text-amber-800">Cổng bình chọn chưa mở — BTC sẽ mở vào ngày thi đấu.</p>}
+      {notice && <p className={`mb-5 rounded-lg p-4 text-center text-sm font-semibold ${open ? "bg-emerald-50 text-emerald-800" : "bg-mech-gold/15 text-amber-800"}`}>{notice}</p>}
       <div role="tablist" className="flex flex-wrap gap-2">
         {VOTE_CATEGORIES.map((c) => (
           <button key={c.key} role="tab" aria-selected={cat === c.key} onClick={() => setCat(c.key)}

@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, ThumbsUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { VOTE_CATEGORIES } from "@/lib/site";
-import { readPicks, savePick, voterId } from "@/lib/voter";
+import { readPicks, savePick, voterId, votingNotice } from "@/lib/voter";
 import type { PublicTeam } from "./VoteBoard";
 
 const CAT = VOTE_CATEGORIES[0];
 
 // Trang bình chọn một robot: khán giả quét mã QR dán trên robot → bấm một nút là xong, không cần đăng nhập
-export default function VoteOne({ team, teams, open }: { team: PublicTeam; teams: PublicTeam[]; open: boolean }) {
+export default function VoteOne({ team, teams, open, closeAt = null }: { team: PublicTeam; teams: PublicTeam[]; open: boolean; closeAt?: string | null }) {
+  const notice = votingNotice(open, closeAt);
   const [pick, setPick] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +41,7 @@ export default function VoteOne({ team, teams, open }: { team: PublicTeam; teams
       {team.robot_name && <p className="mt-1 text-base font-semibold text-slate-600">Robot: {team.robot_name}</p>}
       {team.major && <p className="mt-0.5 text-sm text-slate-500">{team.major}</p>}
 
-      {!open && <p className="mt-6 rounded-lg bg-mech-gold/15 p-4 text-sm font-semibold text-amber-800">Cổng bình chọn chưa mở — BTC sẽ mở vào ngày thi đấu.</p>}
+      {notice && <p className={`mt-6 rounded-lg p-4 text-sm font-semibold ${open ? "bg-emerald-50 text-emerald-800" : "bg-mech-gold/15 text-amber-800"}`}>{notice}</p>}
       {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-mech-red">{error}</p>}
 
       {mine ? (
