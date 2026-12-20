@@ -4,7 +4,7 @@ import { getContent } from "@/lib/content-server";
 
 export const metadata: Metadata = { title: "Màn hình sân khấu" };
 
-const VIEWS: StageView[] = ["lich", "bangdiem", "anpham", "nhanhdau", "vongbang"];
+const VIEWS: StageView[] = ["lich", "bangdiem", "anpham", "nhanhdau", "vongbang", "luanphien"];
 
 // Mặc định lịch thi đấu · ?view=bangdiem: bảng điểm trận đang đấu · ?view=anpham: trình chiếu ấn phẩm
 export default async function StagePage({ searchParams }: { searchParams: { view?: string } }) {

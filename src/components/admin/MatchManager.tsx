@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, Gamepad2, GitBranch, Loader2, MonitorPlay, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, Gamepad2, GitBranch, Loader2, MonitorPlay, Pencil, Plus, Repeat, Trash2, X } from "lucide-react";
 import { ErrorBox, btnDanger, btnGhost, btnPrimary, card, input, useRpc } from "@/components/admin/ui";
 
 export type TeamOption = { id: string; team_name: string; inspection_passed: boolean };
@@ -75,6 +75,9 @@ export default function MatchManager({ matches, teams }: { matches: AdminMatch[]
         <button onClick={syncBracket} disabled={busy === "sync-bracket"} className={btnGhost}>
           {busy === "sync-bracket" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitBranch className="h-4 w-4" />} Đồng bộ nhánh đấu từ BXH
         </button>
+        <Link href="/stage?view=luanphien" target="_blank" className={btnGhost} title="Mở màn hình chiếu tự đổi: Nhánh đấu 1 phút, Lịch thi đấu 1 phút (dùng giờ nghỉ trưa)">
+          <Repeat className="h-4 w-4" /> Trình chiếu giờ nghỉ
+        </Link>
         {teams.length < 2 && <p className="self-center text-sm text-slate-500">Cần ít nhất 2 đội đã duyệt để xếp trận đối kháng.</p>}
       </div>
       {note && <p className="-mt-2 text-sm font-semibold text-navy-600">{note}</p>}

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CalendarClock, CalendarX2, Expand, Images, LayoutGrid, Radio, Shrink, Trophy } from "lucide-react";
+import { CalendarClock, CalendarX2, Expand, Images, LayoutGrid, Radio, Repeat, Shrink, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { MATCH_STATUS } from "@/lib/site";
 import { pickBoardMatch } from "@/lib/board-pick";
@@ -15,7 +15,7 @@ import StageGroups from "@/components/stage/StageGroups";
 import { TopBar } from "@/components/stage/TopBar";
 
 export type StageContent = Content["stage"];
-export type StageView = "lich" | "bangdiem" | "anpham" | "nhanhdau" | "vongbang";
+export type StageView = "lich" | "bangdiem" | "anpham" | "nhanhdau" | "vongbang" | "luanphien";
 export type SchedRow = {
   id: string; match_code: string | null; stage: string | null; status: string; start_time: string | null;
   red_team: string | null; blue_team: string | null; red_score: number; blue_score: number; winner: "RED" | "BLUE" | null;
@@ -97,10 +97,22 @@ export default function StageScreen({ s, brand, view, matchId }: { s: StageConte
         : view === "anpham" ? <Slideshow images={slides.length ? slides : [s.poster]} seconds={Number(s.slideSeconds) || 10} full />
         : view === "nhanhdau" ? <StageBracket brand={brand} />
         : view === "vongbang" ? <StageGroups brand={brand} />
+        : view === "luanphien" ? <RotateScreen s={s} brand={brand} upcoming={upcoming} results={results} />
         : <BoardScreen s={s} brand={brand} rows={rows} upcoming={upcoming} matchId={matchId} />}
       <ControlBar view={view} matchId={matchId} />
     </>
   );
+}
+
+// Trình chiếu giờ nghỉ (nghỉ trưa): Nhánh đấu 1 phút → Lịch thi đấu 1 phút → lặp lại, đến khi bấm chuyển chế độ khác
+const ROTATE_MS = 60 * 1000;
+function RotateScreen({ s, brand, upcoming, results }: { s: StageContent; brand: Brand; upcoming: SchedRow[]; results: SchedRow[] }) {
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setPhase((p) => (p + 1) % 2), ROTATE_MS);
+    return () => clearInterval(t);
+  }, []);
+  return phase === 0 ? <StageBracket brand={brand} /> : <ScheduleScreen s={s} brand={brand} upcoming={upcoming} results={results} />;
 }
 
 // Bảng điểm: luôn bám trận đang đấu / tạm dừng / sẵn sàng (trận mới vào sân là chuyển ngay); hết trận thì giữ kết quả
@@ -229,6 +241,7 @@ function ControlBar({ view, matchId }: { view: StageView; matchId?: string }) {
     { v: "vongbang", label: "Vòng bảng", icon: LayoutGrid },
     { v: "nhanhdau", label: "Nhánh đấu", icon: Trophy },
     { v: "anpham", label: "Ấn phẩm", icon: Images },
+    { v: "luanphien", label: "Trình chiếu nghỉ (1 phút/màn)", icon: Repeat },
   ];
   const hrefFor = (v: StageView) => (v === def ? base : `${base}?view=${v}`);
   useEffect(() => {
