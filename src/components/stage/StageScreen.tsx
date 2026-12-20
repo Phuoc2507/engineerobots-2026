@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CalendarX2, Expand, Images, LayoutGrid, Radio, Shrink, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { MATCH_STATUS } from "@/lib/site";
+import { pickBoardMatch } from "@/lib/board-pick";
 import type { Content } from "@/lib/content";
 import StageBoard from "@/components/stage/StageBoard";
 import StageBracket from "@/components/stage/StageBracket";
@@ -32,18 +33,25 @@ export const fmtStart = (s: string | null) => {
 const LIVE = ["RUNNING", "PAUSED", "READY"];
 const nextInfo = (r?: SchedRow, time?: string) => (r ? { time: time ?? fmtStart(r.start_time), code: r.match_code ?? "", red: r.red_team ?? "Chờ xác định", blue: r.blue_team ?? "Chờ xác định" } : null);
 
-// Lịch trận công khai (get_schedule), làm mới mỗi 10 giây
+// Lịch trận công khai (get_schedule): làm mới ngay khi bảng trận đổi (realtime) + dự phòng 5 giây/lần,
+// để màn hình chuyển trận kịp lúc thay vì trễ cả chục giây
 export function useSchedule() {
   const [rows, setRows] = useState<SchedRow[]>([]);
   useEffect(() => {
     let alive = true;
+    let kick: ReturnType<typeof setTimeout> | undefined;
+    const supabase = createClient();
     const load = async () => {
-      const { data } = await createClient().rpc("get_schedule");
+      const { data } = await supabase.rpc("get_schedule");
       if (alive && data) setRows(data as SchedRow[]);
     };
     load();
-    const t = setInterval(load, 10000);
-    return () => { alive = false; clearInterval(t); };
+    const t = setInterval(load, 5000);
+    const ch = supabase
+      .channel("stage-schedule")
+      .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, () => { clearTimeout(kick); kick = setTimeout(load, 400); })
+      .subscribe();
+    return () => { alive = false; clearInterval(t); clearTimeout(kick); supabase.removeChannel(ch); };
   }, []);
   const upcoming = rows.filter((r) => r.status !== "FINISHED")
     .sort((a, b) => (LIVE.includes(b.status) ? 1 : 0) - (LIVE.includes(a.status) ? 1 : 0));
@@ -95,28 +103,12 @@ export default function StageScreen({ s, brand, view, matchId }: { s: StageConte
   );
 }
 
-// Bảng điểm: theo trận được mở (/stage/[id]) hoặc trận hệ thống đang chọn; giữ kết quả trận vừa xong một lúc
+// Bảng điểm: luôn bám trận đang đấu / tạm dừng / sẵn sàng (trận mới vào sân là chuyển ngay); hết trận thì giữ kết quả
+// một lúc rồi về màn chờ. Mở theo địa chỉ gắn một trận (/stage/[id]) thì giữ trận đó cho tới khi nó xong, sau đó cũng tự theo trận kế tiếp.
 function BoardScreen({ s, brand, rows, upcoming, matchId }: { s: StageContent; brand: Brand; rows: SchedRow[]; upcoming: SchedRow[]; matchId?: string }) {
-  const [autoId, setAutoId] = useState<string | null>(null);
-  const [prevId, setPrevId] = useState<string | null>(null);
-  const shown = useRef<string | null>(null);
-  useEffect(() => {
-    if (autoId && shown.current && autoId !== shown.current) setPrevId(shown.current);
-    shown.current = autoId;
-  }, [autoId]);
-  useEffect(() => {
-    if (matchId) return;
-    const load = async () => {
-      const { data } = await createClient().rpc("get_current_match_id");
-      setAutoId((data as string | null) ?? null);
-    };
-    load();
-    const t = setInterval(load, 5000);
-    return () => clearInterval(t);
-  }, [matchId]);
-
-  const autoLive = LIVE.includes(rows.find((r) => r.id === autoId)?.status ?? "");
-  const id = matchId ?? (!autoLive && prevId ? prevId : autoId);
+  const [held, setHeld] = useState<string | null>(null);
+  const { id, live } = pickBoardMatch(rows, matchId, held);
+  useEffect(() => { if (live) setHeld(live); }, [live]);
   const adj = reflowStarts(upcoming, useNow());
   const nextRow = upcoming.find((r) => r.id !== id && !LIVE.includes(r.status));
   const next = nextInfo(nextRow, nextRow ? fmtStart(adj[nextRow.id] ?? nextRow.start_time) : undefined);

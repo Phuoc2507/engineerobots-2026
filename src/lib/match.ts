@@ -30,10 +30,13 @@ export function useMatchLive(matchId: string | null) {
   const [missing, setMissing] = useState(false);
   const fetchedAt = useRef(0);
   const [, setTick] = useState(0);
+  const idRef = useRef(matchId);
+  idRef.current = matchId;
 
   const refresh = useCallback(async () => {
     if (!matchId) return;
     const { data: d } = await createClient().rpc("get_match_live", { p_match: matchId });
+    if (idRef.current !== matchId) return; // đã đổi sang trận khác trong lúc chờ: bỏ phản hồi cũ, kẻo ghi đè dữ liệu trận mới
     if (!d) { setMissing(true); return; }
     fetchedAt.current = Date.now();
     setMissing(false);
@@ -41,6 +44,9 @@ export function useMatchLive(matchId: string | null) {
   }, [matchId]);
 
   useEffect(() => {
+    // Đổi trận: bỏ ngay dữ liệu trận cũ để không hiện nhầm tên đội / tỉ số cũ trong lúc tải trận mới
+    setData(null);
+    setMissing(false);
     if (!matchId) return;
     refresh();
     const supabase = createClient();
