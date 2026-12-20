@@ -12,6 +12,9 @@ type Lookup = {
   next_match: { id: string; match_code: string; stage: string; start_time: string; color: string } | null;
 };
 type Inspection = { size?: boolean; voltage?: boolean; arm?: boolean; safety?: boolean; notes?: string };
+type TeamLite = { id: string; team_name: string; robot_name: string | null; status: string; inspection_passed: boolean };
+// Bỏ dấu + hạ chữ thường để gõ "doi 1" vẫn ra "Đội 1"
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
 
 // Mục kiểm tra kỹ thuật theo thể lệ — sửa ở đây nếu BTC đổi thông số
 const CHECKS: { key: keyof Inspection; label: string }[] = [
@@ -37,12 +40,25 @@ export default function CheckIn() {
   const [camErr, setCamErr] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const lookup = async (tk: string) => {
+  // Tìm đội theo tên / tên robot (không cần quét QR): danh sách đội đã duyệt tải một lần, lọc ngay trên máy, bỏ qua dấu
+  const [teams, setTeams] = useState<TeamLite[]>([]);
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    createClient().rpc("staff_list_teams").then(({ data: d }) => { if (d) setTeams(d as TeamLite[]); });
+  }, []);
+  const found = q.trim() ? teams.filter((x) => plain(`${x.team_name} ${x.robot_name ?? ""}`).includes(plain(q))).slice(0, 12) : [];
+
+  const lookup = (tk: string) => {
     const v = tk.trim();
-    if (!v) return;
+    if (!v) return Promise.resolve();
+    return show("staff_lookup_team_by_qr", { p_token: v });
+  };
+  const lookupTeam = (id: string) => show("staff_lookup_team", { p_team: id });
+
+  const show = async (fn: string, args: Record<string, unknown>) => {
     setBusy("lookup"); setError(""); setMsg("");
     const supabase = createClient();
-    const { data: d, error: e } = await supabase.rpc("staff_lookup_team_by_qr", { p_token: v });
+    const { data: d, error: e } = await supabase.rpc(fn, args);
     if (e) { setBusy(null); setError(e.message); setData(null); return; }
     const r = d as Lookup;
     // Ảnh rõ mặt để đối chiếu khi điểm danh (bucket riêng tư → link ký tạm)
@@ -54,7 +70,7 @@ export default function CheckIn() {
     }
     setBusy(null);
     setData(r);
-    setToken(v);
+    setQ("");
     setInsp(r.team.inspection_data ?? {});
   };
 
@@ -92,7 +108,9 @@ export default function CheckIn() {
     setBusy(null);
     if (e) { setError(e.message); return; }
     setMsg(ok);
-    await lookup(token);
+    if (data) await lookupTeam(data.team.id);
+    const { data: list } = await createClient().rpc("staff_list_teams");
+    if (list) setTeams(list as TeamLite[]);
     setMsg(ok);
   };
 
@@ -101,8 +119,26 @@ export default function CheckIn() {
   return (
     <div className="space-y-6">
       <section className={card}>
-        <h2 className="flex items-center gap-2 font-display text-xl uppercase text-navy"><ScanLine className="h-5 w-5 text-mech-red" /> Quét mã QR đội</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <h2 className="flex items-center gap-2 font-display text-xl uppercase text-navy"><ScanLine className="h-5 w-5 text-mech-red" /> Tìm đội</h2>
+        <div className="mt-4">
+          <label htmlFor="checkin-name" className="text-sm font-bold text-navy">Gõ tên đội hoặc tên robot (không cần quét QR)</label>
+          <input id="checkin-name" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" placeholder="Ví dụ: tên đội…" className={`${input} mt-1`} />
+          {q.trim() && (
+            <ul className="mt-2 divide-y divide-slate-100 overflow-hidden rounded-lg ring-1 ring-slate-200">
+              {found.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">Không có đội đã duyệt nào khớp.</li>}
+              {found.map((x) => (
+                <li key={x.id}>
+                  <button type="button" onClick={() => lookupTeam(x.id)} disabled={busy !== null} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-ice">
+                    <span><b className="text-navy">{x.team_name}</b>{x.robot_name && <span className="text-slate-500"> · {x.robot_name}</span>}</span>
+                    <span className={`shrink-0 text-xs font-bold ${x.inspection_passed ? "text-emerald-700" : "text-mech-red"}`}>{x.inspection_passed ? "Đã qua KT" : "Chưa qua KT"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <p className="mt-4 text-sm font-bold text-navy">Hoặc quét / dán mã QR</p>
+        <div className="mt-2 flex flex-wrap gap-2">
           <button onClick={() => { setCamErr(""); setCamOn(!camOn); }} className={camOn ? btnGhost : btnPrimary}>
             {camOn ? <><CameraOff className="h-4 w-4" /> Tắt camera</> : <><Camera className="h-4 w-4" /> Mở camera</>}
           </button>
