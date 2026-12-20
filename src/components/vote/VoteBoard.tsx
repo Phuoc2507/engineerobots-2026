@@ -4,22 +4,9 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { VOTE_CATEGORIES } from "@/lib/site";
+import { readPicks, savePick, voterId } from "@/lib/voter";
 
-export type PublicTeam = { id: string; team_name: string; logo_url: string | null; major: string };
-
-const KEY = "er26_voter";
-const PICKS = "er26_votes";
-
-// Mã thiết bị ẩn danh để mỗi máy bình chọn một lần mỗi hạng mục (đổi lựa chọn được)
-function voterId() {
-  try {
-    let id = localStorage.getItem(KEY);
-    if (!id) { id = `v-${crypto.randomUUID()}`; localStorage.setItem(KEY, id); }
-    return id;
-  } catch {
-    return `v-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
-  }
-}
+export type PublicTeam = { id: string; team_name: string; robot_name?: string | null; logo_url: string | null; major: string };
 
 export default function VoteBoard({ teams, open }: { teams: PublicTeam[]; open: boolean }) {
   const [cat, setCat] = useState(VOTE_CATEGORIES[0].key);
@@ -27,18 +14,14 @@ export default function VoteBoard({ teams, open }: { teams: PublicTeam[]; open: 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    try { setPicks(JSON.parse(localStorage.getItem(PICKS) ?? "{}")); } catch { /* bỏ qua */ }
-  }, []);
+  useEffect(() => { setPicks(readPicks()); }, []);
 
   const vote = async (teamId: string) => {
     setBusy(teamId); setError("");
     const { error: e } = await createClient().rpc("cast_vote", { p_fingerprint: voterId(), p_team: teamId, p_category: cat });
     setBusy(null);
     if (e) { setError(e.message); return; }
-    const next = { ...picks, [cat]: teamId };
-    setPicks(next);
-    try { localStorage.setItem(PICKS, JSON.stringify(next)); } catch { /* bỏ qua */ }
+    setPicks(savePick(cat, teamId));
   };
 
   return (
