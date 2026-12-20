@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, Timer, Wrench } from "lucide-react";
+import { ArrowLeft, Coins, Crown, FileSignature, Flag, Loader2, MonitorPlay, Pause, Play, RotateCcw, ShieldCheck, ShieldX, Timer, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { countEv, evLabel, fmtClock, hasStage3, LEG_MARKS, legTime, STAGE3_STEPS, useMatchLive, type Color } from "@/lib/match";
 import { MATCH_STATUS } from "@/lib/site";
@@ -80,10 +80,37 @@ export default function Controller({ matchId, canReset }: { matchId: string; can
           </div>
         </section>
 
-        {noInspect.length > 0 && m.status !== "FINISHED" && (
-          <p className="rounded-lg bg-mech-gold/20 p-3 text-sm text-mech-gold">
-            Lưu ý: {noInspect.join(" và ")} chưa qua kiểm tra kỹ thuật (vẫn bắt đầu trận được, trọng tài quyết định theo thể lệ).
-          </p>
+        {m.status !== "FINISHED" && (
+          <section className={`rounded-lg p-3 text-sm ${noInspect.length > 0 ? "bg-mech-gold/20 text-mech-gold" : "bg-emerald-500/10 text-emerald-300"}`}>
+            <p>
+              {noInspect.length > 0
+                ? <>Lưu ý: {noInspect.join(" và ")} chưa qua kiểm tra kỹ thuật (vẫn bắt đầu trận được, trọng tài quyết định theo thể lệ).</>
+                : <>Cả hai đội đã qua kiểm tra kỹ thuật.</>}
+            </p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {(["RED", "BLUE"] as Color[]).map((c) => {
+                const t = c === "RED" ? data.red : data.blue;
+                if (!t) return null;
+                const ok = !!t.inspection_passed;
+                return (
+                  <div key={c} className="flex items-center justify-between gap-2 rounded-md bg-black/20 px-3 py-2">
+                    <span className="min-w-0 truncate text-white">
+                      <b className={c === "RED" ? "text-team-red" : "text-team-blue"}>{c === "RED" ? "Đỏ" : "Xanh"}</b> · {t.team_name}
+                      <span className={`ml-2 text-xs font-bold ${ok ? "text-emerald-300" : "text-mech-gold"}`}>{ok ? "Đã qua KT" : "Chưa qua KT"}</span>
+                    </span>
+                    <button
+                      onClick={() => rpc(`insp${c}`, "staff_set_inspection", { p_team_id: t.id, p_passed: !ok, p_data: ok ? { notes: "Hủy xác nhận tại bàn trọng tài" } : { size: true, voltage: true, arm: true, safety: true, notes: "Xác nhận nhanh tại bàn trọng tài" } },
+                        ok ? `Bỏ xác nhận đạt kỹ thuật của đội ${t.team_name}?` : `Xác nhận đội ${t.team_name} ĐẠT kiểm tra kỹ thuật?`)}
+                      disabled={busy !== null}
+                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-bold disabled:opacity-40 ${ok ? "bg-white/10 text-white hover:bg-white/20" : "bg-emerald-600 text-white hover:bg-emerald-500"}`}>
+                      {busy === `insp${c}` ? <Loader2 className="h-4 w-4 animate-spin" /> : ok ? <ShieldX className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+                      {ok ? "Đánh dấu không đạt" : "Đánh dấu đạt"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
         {error && <p role="alert" className="rounded-lg bg-mech-red/20 p-3 text-sm text-red-200">{error}</p>}
 
